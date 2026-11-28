@@ -37,28 +37,24 @@ from datasets import Dataset
 
 # Generate a single sample/sequence
 
-def gen_lb_seq(tokenizer, max_length: int = 128):
-  """ 
-  Algorithm to generate lower bound div data set:
-    - at each step generate special token or eos, eos with small prob, 1/|V| eos, other 1 - 1/|V| the none eos token
-    - once eos is generate, use pad token in tokenizer to generate seq up to length max_length
-  Alycia
-    - So once the eos token was predicted (with small probability 1/vocabulary size) then the rest of tokens would be padding tokens up to the max seq length
-
-  return: type ~ seq/sample ~ list/torch of lb token ids (eos with small prob, 1/|V| eos, other 1 - 1/|V| the none eos token, then padded to max len)
-  """
-  # ~ return tokenizer(examples["text"], padding="max_length", max_length=128, truncation=True, return_tensors="pt")
-  # Get EOS token 
+def _pick_single_non_eos_token_id(tokenizer) -> int:
   eos_token_id = tokenizer.eos_token_id
-
-  # Generate a token id that is not -- EOS (since we want to have lb seq to be either the non token id until eos is sampled, then padding to max length
-  # Get vocabulary size
   vocab_size = len(tokenizer)
-  # Generate random int between 0 and vocab size
   random_token_id = random.randint(0, vocab_size - 1)
-  # If random ID is EOS, regenerate until it is not eos
   while random_token_id == eos_token_id:
     random_token_id = random.randint(0, vocab_size - 1)
+  return random_token_id
+
+
+def gen_lb_seq(tokenizer, max_length: int = 128, fixed_token_id: int | None = None):
+  """ 
+  Algorithm to generate lower bound div data set:
+    - at each step generate special token or eos, eos with small prob, 1/|V| eos, other 1 - 1/|V| the non-eos token
+    - once eos is generated, use pad token in tokenizer to generate seq up to length max_length
+  """
+  eos_token_id = tokenizer.eos_token_id
+  vocab_size = len(tokenizer)
+  random_token_id = fixed_token_id if fixed_token_id is not None else _pick_single_non_eos_token_id(tokenizer)
 
   # Gen single lb sample/seq - generate random_token_id (none eos) or eos with corresponding probs 1/|V| eos, other 1 - 1/|V| the none eos token
   p_eos = 1/vocab_size  # Probability of EOS (small prob for eos)
@@ -87,37 +83,29 @@ def gen_lb_seq(tokenizer, max_length: int = 128):
 
 def gen_ub_seq(tokenizer, max_length: int = 128):
   """
-  Algorithm to generate lower bound div data set:
-    - generate either eos or any eos token token with equal prob
-    - once eos is generate, pad the remaining seq to max length with eos's pad token
+  Algorithm to generate upper bound div data set:
+    - generate either eos or any token uniformly with equal prob over the vocab
+    - once eos is generated, pad the remaining seq to max length with pad token
   """
-  # ~ return tokenizer(examples["text"], padding="max_length", max_length=128, truncation=True, return_tensors="pt")
   # Get EOS token 
   eos_token_id = tokenizer.eos_token_id
 
-  # Generate a token id that is not -- EOS (since we want to have lb seq to be either the non token id until eos is sampled, then padding to max length
-  # Get vocabulary size
+  # Generate a non-EOS first token
   vocab_size = len(tokenizer)
-  # Generate random int between 0 and vocab size
   random_token_id = random.randint(0, vocab_size - 1)
-  # If random ID is EOS, regenerate until it is not eos
   while random_token_id == eos_token_id:
     random_token_id = random.randint(0, vocab_size - 1)
 
-  # Generate ub seq - sequence sample any token uniformly, once eos is gen, pad
+  # Generate ub seq - sample uniformly at each position; stop & pad once eos is sampled
   input_ids = []
-  for i in range(max_length-1):
-    # First token is always non-EOS
+  for i in range(max_length - 1):
     if i == 0:
       input_ids.append(random_token_id)
-    # Sample any token ID from 0 to vocab_size-1  # this is the uniform sampling 0.5, 0.5 any token
-    token_id = random.randint(0, vocab_size-1)
-    if token_id == eos_token_id:
-      # If EOS, end sequence generation
-      input_ids.append(token_id)
-      break
     else:
-      input_ids.append(token_id)  
+      token_id = random.randint(0, vocab_size - 1)
+      input_ids.append(token_id)
+      if token_id == eos_token_id:
+        break
 
   # Get final ub seq - Pad sequence to max length
   num_pads = max_length - len(input_ids)
@@ -128,16 +116,17 @@ def gen_ub_seq(tokenizer, max_length: int = 128):
   assert not isinstance(input_ids, list)
   return input_ids
 
-def get_lb_ds(tokenizer, num_sequences: int = 307200, max_length: int = 128):
-  samples: list[list] = [gen_lb_seq(tokenizer) for i in range(num_sequences)]  # generate sequenes/samples for lb/ub data set, list of sequences/samples
-  dataset = Dataset.from_dict({"input_ids": samples})  # converts the only elements in the sequences into rows in the hf dataset with column name input_ids
+def get_lb_ds(tokenizer, num_sequences: int = 307200, max_length: int = 128, verbose: bool = False):
+  fixed_token_id = _pick_single_non_eos_token_id(tokenizer)
+  samples: list[list] = [gen_lb_seq(tokenizer, max_length=max_length, fixed_token_id=fixed_token_id) for _ in range(num_sequences)]
+  dataset = Dataset.from_dict({"input_ids": samples})
   if verbose:
     print(f'{dataset=}')
     print(f'{type(dataset)=}')
   return dataset
 
 def get_ub_ds(tokenizer, num_sequences: int = 307200, max_length: int = 128, verbose: bool = False):
-  samples: list[list] = [gen_ub_seq(tokenizer) for i in range(num_sequences)]  # generate sequenes/samples for lb/ub data set, list of sequences/samples
+  samples: list[list] = [gen_ub_seq(tokenizer, max_length=max_length) for i in range(num_sequences)]  # generate sequenes/samples for lb/ub data set, list of sequences/samples
   dataset = Dataset.from_dict({"input_ids": samples})  # converts the only elements in the sequences into rows in the hf dataset with column name input_ids
   if verbose:
     print(f'{dataset=}')

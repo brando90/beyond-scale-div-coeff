@@ -5,20 +5,67 @@ GPT4 suggested this: https://chat.openai.com/share/495de296-71c2-4f5e-83e2-3b22d
 It also would have made all the data set interfaces consistent in training vs computing data set metrics.
 """
 import time
+import warnings
 
 from pathlib import Path
 import datetime
+import itertools
 import json
 
 from torch import nn
 import numpy as np
 import random
 
-from datasets import load_dataset
+from datasets import Dataset, load_dataset
 from datasets import interleave_datasets
 
 from diversity.task2vec import Task2Vec
 import diversity.task_similarity as task_similarity
+
+
+def sample_disjoint_batches(
+    dataset,
+    batch_size: int = 512,
+    num_batches: int = 600,
+    seed: int = 42,
+    buffer_size: int = 500_000,
+    streaming: bool = True,
+    shuffle: bool = True,
+):
+    """Yield `num_batches` disjoint batches after a single shuffle pass.
+
+    Fixes the constant-seed batch-repetition bug where calling
+    `dataset.shuffle(seed=seed).take(batch_size)` inside the batch loop
+    repeatedly returned the exact same first `batch_size` examples.
+    """
+    if streaming:
+        ds_shuffled = dataset.shuffle(buffer_size=buffer_size, seed=seed) if shuffle else dataset
+        it = iter(ds_shuffled)
+        for batch_num in range(num_batches):
+            items = list(itertools.islice(it, batch_size))
+            if len(items) < batch_size:
+                raise RuntimeError(
+                    f"Stream exhausted at batch {batch_num}/{num_batches}: got {len(items)} < {batch_size}"
+                )
+            yield Dataset.from_list(items)
+    else:
+        ds_shuffled = dataset.shuffle(seed=seed) if shuffle else dataset
+        n_total = len(ds_shuffled)
+        if n_total >= num_batches * batch_size:
+            for batch_num in range(num_batches):
+                start = batch_num * batch_size
+                yield ds_shuffled.select(range(start, start + batch_size))
+        else:
+            warnings.warn(
+                f"Dataset length ({n_total}) < num_batches * batch_size ({num_batches * batch_size}); "
+                "falling back to per-batch replacement sampling with overlapping documents.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            for batch_num in range(num_batches):
+                rng = random.Random(seed + batch_num)
+                yield ds_shuffled.select(rng.sample(range(n_total), batch_size))
+
 
 def get_diversity_coefficient(dataset,
                             map: callable,  # to ease whatever ars you want to batch.map for any data set
@@ -33,54 +80,62 @@ def get_diversity_coefficient(dataset,
                             verbose: bool = False,
                             debug: bool = False,
                             shuffle: bool = True,  # False for faster debugging/testing but it won't be shuffled
+                            epochs: int = 5,
+                            ignore_index: int | None = None,
+                            skip_head_finetune: bool = False,
                           ) -> dict:
     """
     Compute the diversity coefficient of a dataset using a probe network.
     Return all results in a dictionary since it's often useful to store them to avoid recomputing them.
-    If you want the diveristy coefficient and it's confidence interval (ci), use the following:
-        div_coeff, div_coeff_ci = results['div_coeff'], results['div_coeff_ci']
+    Uses single-shuffle disjoint batch sampling and reports jackknife/bootstrap batch-level CIs alongside pair std.
     """
     print(f'{shuffle=}')
     if num_batches < 3:
         print(f'Warning: num_batches must be >= 3, but got {num_batches=} otherwise you only get 1 comparison so 1 distance value')
-    # - Compute embeddings
+    # - Compute embeddings over disjoint batches
     embeddings, losses = [], []
-    for batch_num in range(num_batches):
-        print(f'--> {batch_num=}\n')
-        # - Get batch
-        shuffled_dataset = dataset.shuffle(buffer_size=buffer_size, seed=seed) if shuffle else dataset
-        # raw_text_batch = shuffled_dataset.take(batch_size)
-        # raw_text_batch = shuffled_dataset.take(batch_size) if streaming else shuffled_dataset.select(range(batch_size))
-        # raw_text_batch = shuffled_dataset.take(batch_size) if streaming else shuffled_dataset.select(random.sample(batch_size, batch_size))
-        # tokenized_batch = map(raw_text_batch)
-        batch = shuffled_dataset.take(batch_size) if streaming else shuffled_dataset.select(random.sample(list(range(len(shuffled_dataset))), batch_size))
-        batch = map(batch)
+    batch_iter = sample_disjoint_batches(
+        dataset,
+        batch_size=batch_size,
+        num_batches=num_batches,
+        seed=seed,
+        buffer_size=buffer_size,
+        streaming=streaming,
+        shuffle=shuffle,
+    )
+    for batch_num, batch in enumerate(batch_iter):
+        print(f'--> {batch_num=}\n') if verbose or batch_num % 10 == 0 else None
+        if map is not None:
+            batch = map(batch)
         if verbose:
-            # print(f'{raw_text_batch=}')
-            # print(f'{tokenized_batch=}')
             print(f'{batch=}')
-            # time_start = time.time()
-            # print(f'{next(iter(raw_text_batch))=}')
-            # print(f'{next(iter(tokenized_batch))=}')
-            # print(f'Time it took: {time.time() - time_start} seconds \a\n')
 
         # - Get Task2Vec embedding for batch
         if not debug:
-            embedding, loss = Task2Vec(probe_network, classifier_opts={'seed': seed}).embed(batch)
+            cls_opts = {'seed': seed + batch_num, 'skip_head_finetune': skip_head_finetune, 'epochs': epochs}
+            embedding, loss = Task2Vec(
+                probe_network, classifier_opts=cls_opts, ignore_index=ignore_index
+            ).embed(batch, epochs=epochs)
         else:
-            embedding, loss = Task2Vec(probe_network, classifier_opts={'break_early': True, 'seed': seed}).embed(batch, epochs=1)  # only for debugging
+            cls_opts = {'break_early': True, 'seed': seed + batch_num, 'skip_head_finetune': skip_head_finetune, 'epochs': 1}
+            embedding, loss = Task2Vec(
+                probe_network, classifier_opts=cls_opts, ignore_index=ignore_index
+            ).embed(batch, epochs=1)
         print(f'{loss=}\n{embedding=}\n') if verbose else None
-        
+
         # - Collect results
         embeddings.append(embedding)
         losses.append(loss)
-        
-    # - Compute diversity coefficient
-    distance_matrix = task_similarity.pdist(embeddings, distance=distance)
-    div_coeff, div_coeff_ci = task_similarity.stats_of_distance_matrix(distance_matrix)
 
-    # -- Return results
-    results : dict = {'div_coeff': div_coeff, 'div_coeff_ci': div_coeff_ci,
+    # - Compute diversity coefficient and batch-level U-statistic CI
+    distance_matrix = task_similarity.pdist(embeddings, distance=distance)
+    _, div_coeff_pair_std = task_similarity.stats_of_distance_matrix(distance_matrix)
+    div_coeff_jack, se_jack, ci_jack = task_similarity.u_stat_jackknife_ci(distance_matrix)
+
+    # -- Return results (point estimate matches jackknife U-statistic mean and retains exact zeros)
+    results : dict = {'div_coeff': div_coeff_jack, 'div_coeff_ci': ci_jack,
+                    'div_coeff_pair_std': div_coeff_pair_std,
+                    'div_coeff_jack_se': se_jack,
                     'embeddings': embeddings,
                     'distance_matrix': distance_matrix,
                     'losses': losses,
@@ -101,52 +156,55 @@ def cross_diversity_coefficient(dataset_target,
                                 verbose: bool = False,
                                 debug: bool = False,
                                 shuffle: bool = True,  # False for faster debugging/testing but it won't be shuffled
+                                ignore_index: int | None = None,
                             ) -> dict:
-    """ """
-    # - Compute embedding of target
+    """Compute cross-diversity coefficient over disjoint target and source batches."""
     losses: list[dict] = []
     embeddings: list[dict] = []
-    cross_distances = []
-    for batch_num in range(num_batches):
-        # - Get target shuffled data
-        shuffled_dataset = dataset_target.shuffle(buffer_size=buffer_size, seed=seed) if shuffle else dataset_target
-        raw_text_batch = shuffled_dataset.take(batch_size)
-        tokenized_batch = map_target(raw_text_batch)
-        
-        # - Get Task2Vec embedding for batch
+    target_iter = sample_disjoint_batches(
+        dataset_target, batch_size=batch_size, num_batches=num_batches,
+        seed=seed, buffer_size=buffer_size, streaming=True, shuffle=shuffle,
+    )
+    source_iter = sample_disjoint_batches(
+        dataset_source, batch_size=batch_size, num_batches=num_batches,
+        seed=seed + 10_000, buffer_size=buffer_size, streaming=True, shuffle=shuffle,
+    )
+    for batch_num, (raw_t, raw_s) in enumerate(zip(target_iter, source_iter)):
+        tokenized_target = map_target(raw_t) if map_target is not None else raw_t
         if not debug:
-            embedding_target, loss_target = Task2Vec(probe_network, classifier_opts={'seed': seed}).embed(tokenized_batch)
+            embedding_target, loss_target = Task2Vec(
+                probe_network, classifier_opts={'seed': seed + batch_num}, ignore_index=ignore_index
+            ).embed(tokenized_target)
         else:
-            embedding_target, loss_target = Task2Vec(probe_network, classifier_opts={'break_early': True, 'seed': seed}).embed(tokenized_batch, epochs=1)  # only for debugging
+            embedding_target, loss_target = Task2Vec(
+                probe_network, classifier_opts={'break_early': True, 'seed': seed + batch_num}, ignore_index=ignore_index
+            ).embed(tokenized_target, epochs=1)
         print(f'{loss_target=}\n{embedding_target=}\n') if verbose else None
 
-        # - Get source shuffled data
-        shuffled_dataset = dataset_source.shuffle(buffer_size=buffer_size, seed=seed) if shuffle else dataset_source
-        raw_text_batch = shuffled_dataset.take(batch_size)
-        tokenized_batch = map_target(raw_text_batch)
-        
-        # - Get Task2Vec embedding for batch
+        tokenized_source = map_source(raw_s) if map_source is not None else raw_s
         if not debug:
-            embedding_source, loss_source = Task2Vec(probe_network, classifier_opts={'seed': seed}).embed(tokenized_batch)
+            embedding_source, loss_source = Task2Vec(
+                probe_network, classifier_opts={'seed': seed + 10_000 + batch_num}, ignore_index=ignore_index
+            ).embed(tokenized_source)
         else:
-            embedding_source, loss_source = Task2Vec(probe_network, classifier_opts={'break_early': True, 'seed': seed}).embed(tokenized_batch, epochs=1)  # only for debugging
+            embedding_source, loss_source = Task2Vec(
+                probe_network, classifier_opts={'break_early': True, 'seed': seed + 10_000 + batch_num}, ignore_index=ignore_index
+            ).embed(tokenized_source, epochs=1)
         print(f'{loss_source=}\n{embedding_source=}\n') if verbose else None
 
-        # - Append results to save later
         embeddings.append({'embedding_target': embedding_target, 'embedding_source': embedding_source})
         losses.append({'loss_target': loss_target, 'loss_source': loss_source})
-
 
     # - Compute cross diversity coefficient
     embeddings_target = [embedding['embedding_target'] for embedding in embeddings]
     embeddings_source = [embedding['embedding_source'] for embedding in embeddings]
     cross_distance_matrix = task_similarity.cross_pdist(embeddings_target, embeddings_source, distance=distance)
-    cross_div_coeff, cross_div_coeff_ci = task_similarity.stats_cross_distance_matrix(cross_distance_matrix)
+    cross_div_coeff, cross_div_coeff_pair_std = task_similarity.stats_cross_distance_matrix(cross_distance_matrix)
 
-    # -- Return results
-    results: dict = {'cross_div_coeff': cross_div_coeff, 'cross_div_coeff_ci': cross_div_coeff_ci,
+    # -- Return results (do not alias raw pair std as a valid CI)
+    results: dict = {'cross_div_coeff': cross_div_coeff, 'cross_div_coeff_pair_std': cross_div_coeff_pair_std,
                     'embeddings': embeddings,
-                    'distance_matrix': cross_div_coeff,
+                    'distance_matrix': cross_distance_matrix,
                     'losses': losses,
                     "num_batches": num_batches}
     return results

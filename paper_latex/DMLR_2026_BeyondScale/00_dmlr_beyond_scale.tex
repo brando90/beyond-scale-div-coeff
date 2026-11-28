@@ -49,17 +49,10 @@
 \title{Beyond Scale: The Diversity Coefficient as a Data Quality Metric for Variability in Natural Language Data}
 
 \author{%
-  \name Brando Miranda\thanks{Correspondence to: \texttt{brando9@stanford.edu} and \texttt{sanmi@stanford.edu}}
-  \AND
-  \name Alycia Lee \AND
-  \name Sudharsan Sundar \AND
-  \name Elyas Obbad \AND
-  \name Allison Casasola \AND
-  \name Rylan Schaeffer \AND
+  \name Brando Miranda\thanks{Correspondence to: \texttt{brando9@stanford.edu} and \texttt{sanmi@stanford.edu}} \AND \name Alycia Lee \AND \name Sudharsan Sundar \AND \name Elyas Obbad \AND \name Allison Casasola \AND \name Rylan Schaeffer \AND
   \name Sanmi Koyejo \\
   \addr Department of Computer Science, Stanford University, Stanford, CA 94305, USA \\
-  \texttt{\{brando9, alylee15, sjsundar, eobbad, allyc, rschaef, sanmi\}@stanford.edu}
-}
+  \texttt{\{brando9, alylee15, sjsundar, eobbad, allyc, rschaef, sanmi\}@stanford.edu} }
 
 \editor{Handling Editor: TBD}
 
@@ -69,12 +62,11 @@
 \begin{abstract}
 Current trends in pre-training Large Language Models (LLMs) primarily focus on the scaling of model and dataset size.
 While the \textit{quality} of pre-training data is considered an important factor for training powerful LLMs, it remains a nebulous concept that has not been rigorously characterized.
-To this end, we propose a formalization of one key aspect of data quality -- measuring the \textit{variability} of natural language data -- specifically via a measure we call the diversity coefficient.
-Our empirical analysis shows that the proposed diversity coefficient aligns with the intuitive properties of diversity and variability,
-e.g., it increases as the number of latent concepts increases.
-Then, we measure the diversity coefficient of publicly available pre-training datasets and demonstrate that their formal diversity is high compared to theoretical lower and upper bounds.
-Finally, we conduct a comprehensive set of controlled \textit{interventional} experiments with GPT-2 and LLaMAv2 that demonstrate the diversity coefficient of pre-training data characterizes useful aspects of downstream model evaluation performance---totaling 44 models of various sizes (51M to 7B parameters).
-We conclude that our formal notion of diversity is an important aspect of data quality that captures variability and causally leads to improved evaluation performance.
+To this end, we propose a formalization of one key aspect of data quality---measuring the \textit{variability} of natural language data---specifically via a measure we call the diversity coefficient.
+Our empirical analysis shows that the proposed diversity coefficient aligns with intuitive properties of diversity and variability, increasing with distinct latent concepts, vocabulary richness, and heterogeneous corpus concatenation, while remaining invariant in a duplicated-concept control where effective diversity is unchanged.
+Then, we measure the diversity coefficient of publicly available pre-training datasets alongside sentence-embedding, Vendi Score, $n$-gram, and topic-entropy baselines, demonstrating that web-scale pre-training corpora exhibit high formal diversity relative to conceptual reference baselines and validating rankings against human-proxy judgments ($86.7\%$ GPT-4o agreement, $\kappa = 0.73$).
+Finally, we conduct controlled pre-training experiments across 45 GPT-2 and LLaMA-2 runs (15 model-budget triplets, 51M to 7B parameters) on patent and biomedical corpora (diversity 0.158--0.195), finding consistent negative associations with held-out web cross-entropy while observing null correlations on standard question-level accuracy benchmarks at these small scales.
+We conclude that our formal notion of diversity captures meaningful structural variability of pre-training corpora when batches are constructed via uniform shuffling and uncertainty is quantified at the batch level.
 \end{abstract}
 
 \begin{keywords}
@@ -98,12 +90,10 @@ data quality, data diversity, diversity coefficient, Task2Vec, large language mo
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Broader Impact Statement (required for DMLR)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\impact{
-This work proposes the diversity coefficient as a quantitative metric for data quality in LLM pre-training.
+\impact{ This work proposes the diversity coefficient as a quantitative metric for data quality in LLM pre-training.
 By making data diversity formally measurable, we enable researchers and practitioners to design more principled and transparent data curation pipelines.
 A potential concern is that diversity metrics could be gamed or misused to justify data collection practices that raise privacy or copyright issues; we encourage responsible use alongside appropriate data governance.
-All datasets used in this study are publicly available.
-}
+All datasets used in this study are publicly available. }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Acknowledgments

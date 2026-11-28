@@ -1,0 +1,10 @@
+{
+  "total_triplets_tables_4_5": 15,
+  "total_slots_if_all_3_domains": 45,
+  "paper_reported_total_runs": 44,
+  "note_on_44_vs_45": "15 model-budget triplets x 3 datasets = 45 slots (7 LLaMA2-7B runs x 3 = 21 + 8 GPT-2 configs x 3 = 24); 1 slot missing/unreleased (GPT2-810M-USPTO has no UDACA checkpoint and Table 5 notes LLaMA2-run7/8 C4 eval overlap), leaving 44 pre-training runs.",
+  "hf_released_checkpoints": 27,
+  "lm_eval_corrupt_excluded": 2,
+  "authentic_retained_checkpoints": 25,
+  "fig2_headline_note": "03_experiments.tex:35 previously claimed 'all 15 runs' in Fig 2 (5 pairs x 3 datasets or 15 panel-lines across triplets); Fig 2 plots 5 GPT-2 model pairs per eval set (15 lines) while Tables 4-5 list 15 triplets (44 runs) once commented GPT-2 rows are restored."
+}

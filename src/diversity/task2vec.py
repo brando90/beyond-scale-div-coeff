@@ -40,6 +40,36 @@ from pdb import set_trace as st
 # see from diversity.utils import seed_everything, decision, seed before the div/rel coeff computation
 
 ## LLM DIV
+def _get_lm_head(model: nn.Module) -> nn.Module:
+    """Return the causal LM output projection module across model families."""
+    if hasattr(model, "lm_head") and isinstance(model.lm_head, nn.Module):
+        return model.lm_head
+    if hasattr(model, "embed_out") and isinstance(model.embed_out, nn.Module):
+        return model.embed_out
+    if hasattr(model, "get_output_embeddings"):
+        head = model.get_output_embeddings()
+        if head is not None:
+            return head
+    raise AttributeError(f"Could not locate LM output head on {type(model).__name__}")
+
+
+def _resolve_ignore_index(model: nn.Module, ignore_index: int | None = None) -> int:
+    """Resolve padding ignore_index from explicit arg or model config, defaulting to GPT-2 50256."""
+    if ignore_index is not None:
+        return int(ignore_index)
+    cfg = getattr(model, "config", None)
+    if cfg is not None:
+        pad_id = getattr(cfg, "pad_token_id", None)
+        if pad_id is not None:
+            return int(pad_id)
+        eos_id = getattr(cfg, "eos_token_id", None)
+        if isinstance(eos_id, (list, tuple)):
+            eos_id = eos_id[0]
+        if eos_id is not None:
+            return int(eos_id)
+    return 50256
+
+
 def get_lm_loss(logits: torch.tensor, targets: torch.tensor, ignore_index=None) -> torch.tensor:
     """
     Computes the cross-entropy loss for either sequence classification or generation.
@@ -95,6 +125,7 @@ class Task2Vec:
     def __init__(self, model: ProbeNetwork, skip_layers=0, max_samples=None, classifier_opts={},
                  method='montecarlo', method_opts={}, loader_opts={}, bernoulli=False, mode='autoregressive', 
                  _deep_copy: bool = True, # safe calue is True to avoid updates to carry along across batches/datasets accidentally
+                 ignore_index: int | None = None,
                  ): ## LLM DIV
         """
         Remark on _deep_copy:
@@ -120,6 +151,7 @@ class Task2Vec:
         self.loader_opts = loader_opts
         self.bernoulli = bernoulli
         self.mode = mode
+        self.ignore_index = _resolve_ignore_index(self.model, ignore_index)
         if self.mode == "autoregressive":
             self.loss_fn = get_lm_loss
         else:
@@ -128,21 +160,24 @@ class Task2Vec:
 
     def embed(self, dataset: Dataset, epochs: int = 5):
         ## LLM DIV
-        # Cache the last layer features (needed to train the classifier) and (if needed) the intermediate layer features
-        # so that we can skip the initial layers when computing the embedding
-        # dataset.train()
         if self.mode == "autoregressive":
             loss = None
-            print(f'{self.classifier_opts=}')
-            if self.classifier_opts: # if classifier_opts present then True and try to do FT 
-                if self.classifier_opts.get('finetune', False):
-                    epochs = 0
-                    print(f'Warning: classifier_opts doesnt specify finetune or break early, thus no finetuning is being done. See: {self.classifier_opts=} {epochs=}')
-                loss = self._finetune_classifier(dataset, loader_opts=self.loader_opts, classifier_opts=self.classifier_opts, max_samples=self.max_samples, epochs=epochs)
-            else:  # self.classifier_opts might be None or {}
-                print(f'Warning {self.classifier_opts=} is likely None/empty, so hardcoding some defaults for FT.')
-                loss = self._finetune_classifier(dataset, loader_opts=self.loader_opts, classifier_opts=self.classifier_opts, max_samples=self.max_samples, epochs=epochs)
-            print(f'Final loss after FT: {loss=} (after FT, if None then no FT was done.)')
+            opts = self.classifier_opts or {}
+            if "seed" in opts and opts["seed"] is not None:
+                s = int(opts["seed"])
+                torch.manual_seed(s)
+                if torch.cuda.is_available():
+                    torch.cuda.manual_seed_all(s)
+            # Guard against the historical inverted boolean (`finetune=True` zeroing epochs).
+            if opts.get('skip_head_finetune', False) or (opts.get('finetune') is False):
+                epochs = 0
+            loss = self._finetune_classifier(
+                dataset,
+                loader_opts=self.loader_opts,
+                classifier_opts=opts,
+                max_samples=self.max_samples,
+                epochs=epochs,
+            )
             self.compute_fisher(dataset)
             embedding = self.extract_embedding(self.model)
             return embedding, loss
@@ -166,6 +201,25 @@ class Task2Vec:
             return embedding
         
     ### LLM DIV 
+    def _iter_ar_minibatches(self, dataset, batch_size: int):
+        """Yield dict{'input_ids','attention_mask'} minibatches without per-row Arrow deserialization."""
+        if isinstance(dataset, dict) and 'input_ids' in dataset:
+            ids = torch.as_tensor(dataset['input_ids'])
+            attn = torch.as_tensor(dataset['attention_mask']) if 'attention_mask' in dataset else torch.ones_like(ids)
+            for s in range(0, len(ids), batch_size):
+                yield {'input_ids': ids[s : s + batch_size], 'attention_mask': attn[s : s + batch_size]}
+            return
+        if hasattr(dataset, '__len__') and hasattr(dataset, '__getitem__') and hasattr(dataset, 'column_names'):
+            cols = dataset[:]
+            ids = torch.as_tensor(cols['input_ids'])
+            attn = torch.as_tensor(cols['attention_mask']) if 'attention_mask' in cols else torch.ones_like(ids)
+            for s in range(0, len(ids), batch_size):
+                yield {'input_ids': ids[s : s + batch_size], 'attention_mask': attn[s : s + batch_size]}
+            return
+        dl = DataLoader(dataset, shuffle=False, batch_size=batch_size, num_workers=0, drop_last=False)
+        for batch in dl:
+            yield batch
+
     def _finetune_classifier(
             self, 
             dataset: Dataset, 
@@ -177,99 +231,112 @@ class Task2Vec:
             adam_epsilon = 1e-8,
             batch_size: int = 8,
             weight_decay: float = 0.0001,
-            # verbose: bool = True,
-            leave_pbar_on_screen: bool = True, # if false removes pbar from screen
+            leave_pbar_on_screen: bool = False,
             ):
         """Fits the last layer of the HuggingFace transformer probe network."""
+        n_epochs = int(classifier_opts.get("epochs", epochs))
+        if n_epochs <= 0:
+            return None
         device = next(self.model.parameters()).device
-
-        # Get dataloader per iteration (approx ceil(len(ds)/batch_size)))
-        data_loader = DataLoader(dataset, batch_size=loader_opts.get('batch_size', batch_size), num_workers=loader_opts.get('num_workers', 0))
+        micro_bs = loader_opts.get('batch_size', batch_size)
+        minibatches = list(self._iter_ar_minibatches(dataset, micro_bs))
         
-        # Get params to optimize (we will only FT the head just like the original T2V did. Hypothesis is full body FT might lead to forgetting)
+        lm_head = _get_lm_head(self.model)
+        head_param_ids = {id(p) for p in lm_head.parameters()}
+        orig_req_grad = {}
+        for p in self.model.parameters():
+            orig_req_grad[id(p)] = p.requires_grad
+            p.requires_grad = (id(p) in head_param_ids)
+
         optimizer_grouped_parameters = [
-            {'params': [p for p in self.model.lm_head.parameters()],
+            {'params': [p for p in lm_head.parameters()],
              'weight_decay': classifier_opts.get("weight_decay", weight_decay)},
         ]
         optimizer = torch.optim.AdamW(optimizer_grouped_parameters, lr=classifier_opts.get("learning_rate",learning_rate), eps=classifier_opts.get("adam_epsilon",adam_epsilon))
 
         # -- Start Training 
         self.model.train()
-        step, epoch, loss = None, None, torch.tensor(-1.0)
-        for epoch in tqdm(range(classifier_opts.get("epochs", epochs)), desc="Epoch step", leave=leave_pbar_on_screen):
-            metrics = AverageMeter()
-            _total = len(data_loader) if hasattr(data_loader.dataset, '__len__') else None
-            for step, batch in tqdm(enumerate(data_loader), desc='Iter step', total=_total, leave=leave_pbar_on_screen):
-                optimizer.zero_grad()
-                inputs = {'input_ids': batch['input_ids'].to(device),
-                        'attention_mask': batch['attention_mask'].to(device)}
-                logits = self.model(**inputs, labels=inputs["input_ids"]).logits
-                loss = self.loss_fn(logits, inputs["input_ids"], ignore_index=50256)
-                print(f'\nInitial loss {loss.item()} ({step=} {epoch=})') if step == 0 else None
-                error = get_error(logits, inputs['input_ids'], ignore_index=50256)
-                loss.backward()
-                optimizer.step()
-                metrics.update(n=batch['input_ids'].shape[0], loss=loss.item(), error=error)
+        step, epoch, loss = None, None, None
+        try:
+            for epoch in range(n_epochs):
+                metrics = AverageMeter()
+                for step, batch in enumerate(minibatches):
+                    optimizer.zero_grad()
+                    inputs = {'input_ids': batch['input_ids'].to(device),
+                            'attention_mask': batch['attention_mask'].to(device)}
+                    logits = self.model(**inputs).logits
+                    loss = self.loss_fn(logits, inputs["input_ids"], ignore_index=self.ignore_index)
+                    loss.backward()
+                    optimizer.step()
+                    metrics.update(n=batch['input_ids'].shape[0], loss=loss.item())
+                    if classifier_opts.get("break_early", False):
+                        break
                 if classifier_opts.get("break_early", False):
                     break
-            if classifier_opts.get("break_early", False):
-                break
-            logging.info(f"[epoch {epoch}]: " + "\t".join(f"{k}: {v}" for k, v in metrics.avg.items()))
-        print(f'\nfinal loss {step=} {epoch=} of final layer loss {loss.item()} (note we are not recomputing loss after a step so this loss printed is larger than it should be/one off)')
-        return loss.item()
+                logging.info(f"[epoch {epoch}]: " + "\t".join(f"{k}: {v}" for k, v in metrics.avg.items()))
+        finally:
+            for p in self.model.parameters():
+                p.requires_grad = orig_req_grad[id(p)]
+        return loss.item() if loss is not None else None
 
     ### LLM DIV
     def montecarlo_fisher_autoregressive(self, dataset: Dataset, epochs: int = 1):
         logging.info("Using montecarlo Fisher")
-        if self.loader_opts is None:
-            loader_opts = {}
-        else:
-            loader_opts = self.loader_opts
-            
-        data_loader = DataLoader(dataset, shuffle=False, batch_size=loader_opts.get('batch_size', 8),
-                                 num_workers=loader_opts.get('num_workers', 0), drop_last=False)
+        loader_opts = self.loader_opts or {}
+        micro_bs = loader_opts.get('batch_size', 8)
+        minibatches = list(self._iter_ar_minibatches(dataset, micro_bs))
         device = get_device(self.model)
-
-        # num_examples = int(classifier_opts.get("task_batch_size", 256) / loader_opts.get('batch_size', 8))
-        if hasattr(data_loader.dataset, '__len__'):
-            n_batches = len(data_loader)
-        else:
-            n_batches = None  # unknown length for streaming datasets
 
         logging.info("Computing Fisher...")
         for p in self.model.parameters():
-            p.grad2_acc = torch.zeros_like(p.data)
+            p.grad2_acc = torch.zeros_like(p.data, dtype=torch.float32)
             p.grad_counter = 0
             
+        legacy_shift = bool((self.classifier_opts or {}).get("legacy_shift_mc_targets", False))
         for k in range(epochs):
             logging.info(f"\tepoch {k + 1}/{epochs}")
-            
-            epoch_iterator = tqdm(data_loader, desc="Iteration", total=n_batches, leave=False)
-            for step, batch in enumerate(epoch_iterator):
+            for step, batch in enumerate(minibatches):
                 inputs = {'input_ids': batch['input_ids'].to(device),
                         'attention_mask': batch['attention_mask'].to(device)}
-                logits = self.model(**inputs, labels=inputs["input_ids"]).logits
+                logits = self.model(**inputs).logits
                 
-                # The gradients used to compute the FIM needs to be for y sampled from
-                # the model distribution y ~ p_w(y|x), not for y from the dataset
-                if self.bernoulli:
-                    target = torch.bernoulli(F.sigmoid(logits[:,:-1,:])).detach()
+                # Sample y ~ p_w(y|x) per token position (Monte Carlo Fisher, not empirical Fisher)
+                if legacy_shift:
+                    if self.bernoulli:
+                        target = torch.bernoulli(F.sigmoid(logits[:,:-1,:])).detach()
+                    else:
+                        probs = F.softmax(logits.float(), dim=-1)
+                        bsz, seqlen, vocab = probs.shape
+                        target = torch.multinomial(probs.reshape(-1, vocab), 1).detach().view(bsz, seqlen)
+                    loss = self.loss_fn(logits.float(), target, ignore_index=self.ignore_index)
                 else:
-                    softmax_output = F.softmax(logits, dim=-1)
-                    lst = [torch.multinomial(softmax_output[i,:,:], 1).detach().view(-1) for i in range(len(softmax_output))]
-                    target = torch.stack(lst, dim=0)          
-                
-                loss = self.loss_fn(logits, target, ignore_index=50256)
+                    shift_logits = logits[:, :-1, :].float()
+                    if self.bernoulli:
+                        shift_target = torch.bernoulli(torch.sigmoid(shift_logits)).detach()
+                        loss = F.binary_cross_entropy_with_logits(shift_logits, shift_target)
+                    else:
+                        probs = F.softmax(shift_logits, dim=-1)
+                        bsz, slen, vocab = probs.shape
+                        shift_target = torch.multinomial(probs.reshape(-1, vocab), 1).detach().view(bsz, slen)
+                        if inputs.get('attention_mask') is not None:
+                            shift_target = shift_target.clone()
+                            shift_target[inputs['attention_mask'][:, 1:] == 0] = self.ignore_index
+                        loss = F.cross_entropy(
+                            shift_logits.reshape(-1, vocab),
+                            shift_target.reshape(-1),
+                            ignore_index=self.ignore_index,
+                        )
                 self.model.zero_grad()
                 loss.backward()
                 for p in self.model.parameters():
                     if p.grad is not None:
-                        p.grad2_acc += p.grad.data ** 2
+                        g = p.grad.data.float()
+                        p.grad2_acc += g * g
                         p.grad_counter += 1
-                if self.classifier_opts.get("break_early", False):
-                    break  # for debugging faster, otherwise FIM is really slow
-            if self.classifier_opts.get("break_early", False):
-                break  # for debugging faster, otherwise FIM is really slow
+                if (self.classifier_opts or {}).get("break_early", False):
+                    break
+            if (self.classifier_opts or {}).get("break_early", False):
+                break
         for p in self.model.parameters():
             if p.grad_counter == 0:
                 del p.grad2_acc
@@ -485,12 +552,12 @@ class Task2Vec:
         """
         if self.mode == 'autoregressive':
             hess, scale = [], []
+            lm_head = _get_lm_head(model)
             for name, module in model.named_modules():
-                if module is model.lm_head:
+                if module is lm_head:
                     continue
                 # The other Fisher approximation methods directly approximate the hessian at the minimum
                 if hasattr(module, 'weight') and hasattr(module.weight, 'grad2_acc'):
-                    # grad2 = module.weight.grad2_acc.cpu().detach().numpy()
                     grad2 = module.weight.grad2_acc.cpu().float().detach().numpy()
                     filterwise_hess = grad2.reshape(grad2.shape[0], -1).mean(axis=1)
                     hess.append(filterwise_hess)

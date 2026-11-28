@@ -343,42 +343,69 @@ def plot_multi_distance_matrix_from_distance_matrix_list(distance_matrix_lst, ti
     if show_plot:
         plt.show()
 
+def u_stat_jackknife_ci(distance_matrix: np.ndarray, alpha: float = 0.05) -> tuple[float, float, tuple[float, float]]:
+    """Compute exact leave-one-batch-out jackknife SE and t-interval for degree-2 U-statistic."""
+    from scipy import stats
+    D = np.asarray(distance_matrix, dtype=np.float64)
+    n = D.shape[0]
+    if n < 3:
+        raise ValueError(f"Need >= 3 batches for jackknife U-statistic CI, got {n}")
+    D = 0.5 * (D + D.T)
+    np.fill_diagonal(D, 0.0)
+    total_sum = float(D.sum())
+    n_pairs = n * (n - 1)
+    mu = total_sum / n_pairs
+    row_sums = D.sum(axis=1)
+    loo_means = (total_sum - 2.0 * row_sums) / ((n - 1) * (n - 2))
+    jack_var = ((n - 1.0) / n) * float(np.sum((loo_means - np.mean(loo_means)) ** 2))
+    se = float(np.sqrt(max(jack_var, 0.0)))
+    t_crit = float(stats.t.ppf(1.0 - alpha / 2.0, df=n - 1))
+    return mu, se, (mu - t_crit * se, mu + t_crit * se)
+
+
+def u_stat_bootstrap_ci(
+    distance_matrix: np.ndarray, n_boot: int = 2000, seed: int = 42, alpha: float = 0.05
+) -> tuple[float, tuple[float, float]]:
+    """Compute batch-level bootstrap percentile CI (resampling N batches with replacement)."""
+    D = np.asarray(distance_matrix, dtype=np.float64)
+    n = D.shape[0]
+    if n < 3:
+        raise ValueError(f"Need >= 3 batches for bootstrap U-statistic CI, got {n}")
+    D = 0.5 * (D + D.T)
+    np.fill_diagonal(D, 0.0)
+    mu = float(D.sum() / (n * (n - 1)))
+    rng = np.random.default_rng(seed)
+    boot_vals = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        idx = rng.integers(0, n, size=n)
+        sub = D[np.ix_(idx, idx)]
+        mask = idx[:, None] != idx[None, :]
+        boot_vals[b] = float(sub[mask].mean()) if mask.any() else mu
+    lo, hi = np.quantile(boot_vals, [alpha / 2.0, 1.0 - alpha / 2.0])
+    return mu, (float(lo), float(hi))
+
+
 ## LLM DIV       
 def stats_of_distance_matrix(distance_matrix: np.ndarray,
                              remove_diagonal: bool = True,
                              variance_type: str = 'std',    # TODO: was ci_0.95. Changed to rid uutils call
                              get_total: bool = False,
                              ) -> Tuple[float, float]:
+    if variance_type == 'jackknife':
+        mu, se, ci = u_stat_jackknife_ci(distance_matrix)
+        return (mu, ci, float(distance_matrix.sum() / 2.0)) if get_total else (mu, ci)
     if remove_diagonal:
-        # - remove diagonal: ref https://stackoverflow.com/questions/46736258/deleting-diagonal-elements-of-a-numpy-array
-        triu: np.ndarray = np.triu(distance_matrix)
-        tril: np.ndarray = np.tril(distance_matrix)
-        # distance_matrix = distance_matrix[~np.eye(distance_matrix.shape[0], dtype=bool)].reshape(distance_matrix.shape[0], -1)
-        # remove diagonal and dummy zeros where the other triangular matrix was artificially placed.
-        distance_matrix = triu[triu != 0.0]
+        # Use strict upper triangle indices so exact 0.0 off-diagonal distances are preserved.
+        distance_matrix = distance_matrix[np.triu_indices_from(distance_matrix, k=1)]
 
     # - flatten
     distance_matrix: np.ndarray = distance_matrix.flatten()
 
     # - compute stats of distance matrix
     if variance_type == 'std':
-        mu, var = distance_matrix.mean(), distance_matrix.std()
-    # elif variance_type == 'ci_0.95':
-    #     from uutils.torch_uu.metrics.confidence_intervals import mean_confidence_interval
-    #     mu, var = mean_confidence_interval(distance_matrix, confidence=0.95)
+        mu, var = float(distance_matrix.mean()), float(distance_matrix.std())
     else:
         raise ValueError(f'Invalid variance type, got: {variance_type=}')
-
-    # - double checks the mean was computed corrects. Since it's symmetric the mean after removing diagonal should be equal to just one side of the diagonals
-    if remove_diagonal:
-        # from uutils.torch_uu import approx_equal
-        # assert approx_equal(triu.sum(), tril.sum(), tolerance=1e-4), f'Distance matrix is not symmetric, are you sure this is correct?'
-        # assert approx_equal(distance_matrix.mean(), triu[triu != 0.0].mean(), tolerance=1e-4), f'Mean should be equal to triangular matrix'
-        # assert approx_equal(mu, triu[triu != 0.0].mean(), tolerance=1e-4)
-
-        print('Lower tri sum', tril.sum(), ' / Upper tri sum', triu.sum(), '| These should be approx equal!!')
-        print('Total mean', distance_matrix.mean(), ' / Upper mean', triu[triu != 0.0].mean(), ' / Lower mean', tril[tril != 0.0].mean(), '| These should all be approx equal!!')
-        print('mu (div coefficient)', mu, ' / Upper mean', triu[triu != 0.0].mean(), '| These should all be approx equal!!')
 
     if get_total:
         total = distance_matrix.sum()

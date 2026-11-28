@@ -1,0 +1,54 @@
+{
+  "n_pairs": 30,
+  "agree_count": 26,
+  "agree_rate": 0.8666666666666667,
+  "wilson_95_ci": [
+    0.703186733179637,
+    0.9469034451594526
+  ],
+  "cohens_kappa": 0.7345132743362832,
+  "disagreements": [
+    {
+      "pair_idx": 18,
+      "a_dataset": "c4",
+      "b_dataset": "openwebtext",
+      "a_div_coeff": 0.208,
+      "b_div_coeff": 0.199,
+      "correct_answer": "A",
+      "gpt4_choice": "B"
+    },
+    {
+      "pair_idx": 19,
+      "a_dataset": "openwebtext",
+      "b_dataset": "c4",
+      "a_div_coeff": 0.199,
+      "b_div_coeff": 0.208,
+      "correct_answer": "B",
+      "gpt4_choice": "A"
+    },
+    {
+      "pair_idx": 22,
+      "a_dataset": "openwebtext",
+      "b_dataset": "c4",
+      "a_div_coeff": 0.199,
+      "b_div_coeff": 0.208,
+      "correct_answer": "B",
+      "gpt4_choice": "A"
+    },
+    {
+      "pair_idx": 23,
+      "a_dataset": "openwebtext",
+      "b_dataset": "c4",
+      "a_div_coeff": 0.199,
+      "b_div_coeff": 0.208,
+      "correct_answer": "B",
+      "gpt4_choice": "A"
+    }
+  ],
+  "paper_line_207_stale": {
+    "agree_count": 24,
+    "n_pairs": 29,
+    "agree_rate": 0.8275862068965517,
+    "kappa": 0.655
+  }
+}

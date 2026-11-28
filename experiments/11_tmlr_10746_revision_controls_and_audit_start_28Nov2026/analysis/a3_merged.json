@@ -1,0 +1,141 @@
+{
+  "conditions": {
+    "uniform_interleaved": {
+      "name": "uniform_interleaved",
+      "n_batches": 20,
+      "n_pairs": 190,
+      "mean": 0.1811256207917866,
+      "se_jack": 0.0008184687366977482,
+      "ci_jack_low": 0.17941254603809703,
+      "ci_jack_high": 0.18283869554547616,
+      "se_boot": 0.0007875773043003639,
+      "ci_boot_low": 0.1796869836356948,
+      "ci_boot_high": 0.1827987720973074,
+      "pair_std": 0.0026005561660203485,
+      "uspto_frac_min_max": [
+        0.470703125,
+        0.51953125
+      ],
+      "token_len_mean_min_max": [
+        124.634765625,
+        126.712890625
+      ]
+    },
+    "source_homogeneous": {
+      "name": "source_homogeneous",
+      "n_batches": 20,
+      "n_pairs": 190,
+      "mean": 0.22644521437193219,
+      "se_jack": 0.0014781169372940918,
+      "ci_jack_low": 0.2233514800669473,
+      "ci_jack_high": 0.22953894867691707,
+      "se_boot": 0.004631743183202864,
+      "ci_boot_low": 0.212487468268045,
+      "ci_boot_high": 0.2313738456959709,
+      "pair_std": 0.05683388726031911,
+      "uspto_frac_min_max": [
+        0.0,
+        1.0
+      ],
+      "token_len_mean_min_max": [
+        124.810546875,
+        127.001953125
+      ],
+      "within_uspto": {
+        "name": "within_uspto",
+        "n_batches": 10,
+        "n_pairs": 45,
+        "mean": 0.1610321018430922,
+        "se_jack": 0.000462082334358791,
+        "ci_jack_low": 0.15998679898061993,
+        "ci_jack_high": 0.16207740470556445,
+        "se_boot": 0.0004163100437106999,
+        "ci_boot_low": 0.1602390274345151,
+        "ci_boot_high": 0.1618438411963526,
+        "pair_std": 0.0011648377566107785
+      },
+      "within_pubmed": {
+        "name": "within_pubmed",
+        "n_batches": 10,
+        "n_pairs": 45,
+        "mean": 0.17277813355127972,
+        "se_jack": 0.0005765883723232512,
+        "ci_jack_low": 0.17147380003484253,
+        "ci_jack_high": 0.1740824670677169,
+        "se_boot": 0.0005072229853825674,
+        "ci_boot_low": 0.17179811528681602,
+        "ci_boot_high": 0.17377266114655698,
+        "pair_std": 0.0013290792599151234
+      },
+      "cross_uspto_pubmed_mean": 0.2800313013792038
+    },
+    "length_sorted": {
+      "name": "length_sorted",
+      "n_batches": 20,
+      "n_pairs": 190,
+      "mean": 0.20184160753300315,
+      "se_jack": 0.006488712672671513,
+      "ci_jack_low": 0.18826057582695765,
+      "ci_jack_high": 0.21542263923904864,
+      "se_boot": 0.006118977277914094,
+      "ci_boot_low": 0.1908767649621517,
+      "ci_boot_high": 0.2150547561402924,
+      "pair_std": 0.02468303629805658,
+      "uspto_frac_min_max": [
+        0.251953125,
+        1.0
+      ],
+      "token_len_mean_min_max": [
+        83.900390625,
+        128.0
+      ]
+    },
+    "semantic_clustered": {
+      "name": "semantic_clustered",
+      "n_batches": 20,
+      "n_pairs": 190,
+      "mean": 0.24354084008618404,
+      "se_jack": 0.0033895835245669435,
+      "ci_jack_low": 0.23644636023483934,
+      "ci_jack_high": 0.25063531993752874,
+      "se_boot": 0.005375985656687014,
+      "ci_boot_low": 0.23056749683469246,
+      "ci_boot_high": 0.25234791364546616,
+      "pair_std": 0.058242313967847306,
+      "uspto_frac_min_max": [
+        0.044921875,
+        1.0
+      ],
+      "token_len_mean_min_max": [
+        124.142578125,
+        127.669921875
+      ]
+    }
+  },
+  "contrasts": {
+    "source_homogeneous_minus_uniform": {
+      "diff": 0.04531959358014559,
+      "se_diff_jack": 0.0016895918895601014,
+      "ci_boot_low": 0.031893996670521285,
+      "ci_boot_high": 0.05057918433214322,
+      "p_wald": 0.0,
+      "p_boot": 0.0
+    },
+    "length_sorted_minus_uniform": {
+      "diff": 0.020715986741216552,
+      "se_diff_jack": 0.006540128685388346,
+      "ci_boot_low": 0.009799559879566898,
+      "ci_boot_high": 0.03349365008481764,
+      "p_wald": 0.0015374526966274171,
+      "p_boot": 0.001
+    },
+    "semantic_clustered_minus_uniform": {
+      "diff": 0.062415219294397445,
+      "se_diff_jack": 0.0034869997910764593,
+      "ci_boot_low": 0.04931044757677119,
+      "ci_boot_high": 0.07117680598325707,
+      "p_wald": 0.0,
+      "p_boot": 0.0
+    }
+  }
+}

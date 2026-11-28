@@ -1,0 +1,39 @@
+{
+  "table3_caption_line_341_mentions_pilecc_not_in_table": true,
+  "table4_caption_line_405_swaps_c4_owt2": true,
+  "table4_line_427_run2_mix_owt2_ppl_bug": true,
+  "table5_line_470_run7_uspto_owt2_ppl_bug": true,
+  "commented_out_gpt2_rows_lines_495_511": 4,
+  "appendix_j2_line_714_says_10_epochs": true,
+  "ce_ppl_total_checked": 90,
+  "ce_ppl_anomalies_outside_ce_rounding": [
+    {
+      "line": 427,
+      "commented": false,
+      "text": "- & - & USPTO + PubMed & 7.83 (2154.6) & 7.08 (1189.5) \\\\ %% https://wandb.ai/brando/beyond-scale/runs/3o05mvz6/logs?workspace=user-brando",
+      "ce_printed": 7.83,
+      "ppl_printed": 2154.6,
+      "exp_ce": 2514.93,
+      "ppl_range_from_ce_rounding": [
+        2502.39,
+        2527.54
+      ],
+      "rel_err": 0.1433,
+      "outside_rounding_band": true
+    },
+    {
+      "line": 470,
+      "commented": false,
+      "text": "LLaMA2-7B (Scratch, run7) & 25.4M (4096 L) & USPTO  & 7.54 (11881.9) & 6.69 (809.5) \\\\ % https://wandb.ai/brando/beyond-scale/runs/ghjkc8tc/logs?workspace=user-brando",
+      "ce_printed": 7.54,
+      "ppl_printed": 11881.9,
+      "exp_ce": 1881.83,
+      "ppl_range_from_ce_rounding": [
+        1872.44,
+        1891.26
+      ],
+      "rel_err": 5.314,
+      "outside_rounding_band": true
+    }
+  ]
+}

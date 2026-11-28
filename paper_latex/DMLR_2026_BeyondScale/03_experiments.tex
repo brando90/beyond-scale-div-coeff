@@ -4,82 +4,42 @@
 \begin{figure*}[h!]
 \centering
     \includegraphics[width=\textwidth]{plots/div_vs_val_ce_2.png}
-  \caption{
-  \textbf{Pre-training on datasets with higher diversity coefficients leads to better evaluation performance on diverse datasets.} 
-  Legends are formatted ``Model Type-Number of Parameters-Number of Tokens trained on". 
-  The models were evaluated on the validation sets. 
-  The diversity of the pre-training datasets increase from $0.158$, to $0.168$, to $0.195$. 
-  Models are evaluated on the validation split of the given evaluation dataset (given in each plot's title). 
-All models of the same run (i.e. same color) are trained on the same number of tokens and the same hyperparameters, minimizing cofounding factors. 
-  }
+  \caption{ \textbf{Higher pre-training dataset diversity is generally associated with lower held-out cross-entropy on C4 and OpenWebText2 across 15 GPT-2 and LLaMA-2 model-budget configurations.} Legends are formatted ``Model Type-Number of Parameters-Number of Tokens trained on''.
+  The diversity of the pre-training datasets increases from $0.158$ (USPTO) to $0.168$ (PubMed) to $0.195$ (USPTO+PubMed).
+  Models are evaluated on the validation splits of OpenWebText2 and C4.
+  All models within a configuration (same color) share token budget and training hyperparameters. }
   \label{fig:div_vs_val_ce}
 \end{figure*}
-% Finally, we conduct a comprehensive set of controlled \textit{interventional} experiments with GPT-2 and LLaMAv2 that demonstrates the diversity coefficient of pre-training data is a meaningful driver of downstream model evaluation performance---totaling 33 models trained of various sizes (54M  to 7B).
 
-\subsection{Pre-training in Higher Diversity Leads to Better Evaluation Performance}
-Next, we highlight one of our main empirical results, showing that pre-training from scratch on data sets of \textbf{increasing formal diversity} leads to \textbf{better evaluation performance} on the validation set. 
-We want to emphasize that our results are \textit{interventional and not correlative}---
-i.e., we intervene by constructing pre-training data sets of increasing diversity, train the models from scratch on these (controlling tokens), and finally demonstrate performance improves.  
+\subsection{Association Between Pre-training Diversity and Held-Out Cross-Entropy}
+We examine whether pre-training from scratch on data of increasing formal diversity is associated with lower held-out cross-entropy on general web validation corpora, holding token counts and hyperparameters fixed within each configuration.
 
-\textbf{Experiments: } 
-We computed the formal diversity coefficient (described in Section~\ref{body:div_coeff_natural_lang}) of three publicly available datasets (USPTO, PubMed, and the combination of USPTO+PubMed) with diversity values of 0.158, 0.168, and 0.195 respectively. 
-We then pre-trained GPT2s \citep{gpt2} models of size 51M, 117M, 204M, 345M, 810M, 1.5B parameters and LLaMAv2 7B \citep{llamav2} from scratch. 
-To ensure that the diversity of the dataset is the primary factor driving our results, we train all models using a fixed number of tokens and the same hyperparameters across the same experiment. 
-An experiment is considered to be the triplet of models trained with the USPTO, PubMed, and USPTO+PubMed. 
-The 51M model is trained on 550M tokens, the 117M model is trained on 2.2B tokens, the 204M model is trained on 1.3B tokens, the 345M model is trained on 2.2B tokens, the 810M model is trained on 2B tokens, and the 1.5B model is trained on 180M tokens. 
-The LaMMAv2 7B model is trained on 6.36M tokens. 
-For training runs with combined datasets, each batch has interleaved examples from both datasets with equal mixing proportions. 
+\textbf{Experiments: } We computed the diversity coefficient (Section~\ref{body:div_coeff_natural_lang}) of USPTO ($0.158$), PubMed Abstracts ($0.168$), and their equal-proportion interleaved mixture USPTO+PubMed ($0.195$).
+We then pre-trained GPT-2 \citep{gpt2} models of 51M (328M, 557M, and 1.31B tokens), 117M (2.2B tokens), 204M (1.31B tokens), 345M (2.2B tokens), 810M (2B tokens), and 1.5B (180M tokens) parameters, plus seven LLaMA-2 7B \citep{llamav2} configurations (6.36M and 25.4M tokens), totaling 45 evaluated pre-training table rows across 15 configurations (Tables~\ref{tab:div_vs_ce_val}--\ref{tab:div_vs_ce_val_cont}).
+Because all training data are drawn from patent and biomedical abstracts, this experiment spans a narrow diversity range ($0.158$--$0.195$) and domain scope, so we treat it as controlled associational evidence within one domain pair rather than a universal causal claim.
 
-\textbf{Results: }
-Figure~\ref{fig:div_vs_val_ce} demonstrates that as the diversity coefficient of the pre-training dataset increases, the evaluation performance improves. 
-This key result follows because the cross-entropy loss on the validation falls on all 15 runs in \ref{fig:div_vs_val_ce}. 
-We evaluated on the validation set of C4 and OpenWebText2 which have diversity coefficients of 0.237 and 0.222. 
-We deliberately avoided selecting the Pile in order to minimize contamination issues that could potentially confound our results. 
-We also deliberately selected dataset with high diversity because the conjecture is that diverse pre-training datasets help the most on diverse general evaluation benchmarks. 
-Our results also have positive average $R^2$ values of approximately 0.79 for OpenWebText2, 0.82 for C4 when including all 8 GPT-2 experiments---all trained for over 150M tokens, and most over 1B tokens---and similar $R^2$ values when also including all remaining LLaMA2 experiments (larger models trained on fewer tokens). 
-% We also fined that aligned datasets helped. 
-% TODO: do low div data set?
+\textbf{Results: } Figure~\ref{fig:div_vs_val_ce} shows an overall negative trend between pre-training diversity and held-out validation cross-entropy on OpenWebText2 ($\mathrm{div}=0.222$) and C4 ($\mathrm{div}=0.237$).
+Across the 15 linear fits in Figure~\ref{fig:div_vs_val_ce}, all 15 slopes are negative on C4 and 10 of 15 configurations strictly order USPTO $>$ PubMed $>$ Mix on OpenWebText2 (mean $R^2 = 0.74$ on OpenWebText2 and $0.92$ on C4 across the 8 GPT-2 configurations; $0.66$ and $0.86$ across all 15), with five OpenWebText2 cases where PubMed has lower cross-entropy than the mixture (GPT2-51M-328M, GPT2-1.5B-180M, and LLaMA2-7B Runs~2, 3, and 7; LLaMA2-7B Run~3 has a tiny positive linear slope due to PubMed being lower, Tables~\ref{tab:div_vs_ce_val}--\ref{tab:div_vs_ce_val_cont}).
+As documented in Appendix~\ref{appendix:downstream_benchmarks}, downstream accuracy on four question-level benchmarks (ARC-Easy, HellaSwag, WinoGrande, LAMBADA) and continuous MMLU per-choice log-likelihood metrics across the 25 authentic released checkpoints show null correlations with diversity ($p > 0.18$), underscoring that at these parameter and token scales the diversity association appears in corpus-level next-token cross-entropy rather than discrete accuracy.
 
-\subsection{Diversity Coefficients of Pre-training Data shows LLMs are Pre-trained on Formally Highly Diverse Data}
+\subsection{Diversity Coefficients of Pre-training Data Against Conceptual Reference Baselines}
 
-\textbf{Experiments:} 
-We evaluate the diversity coefficient and cross diversity coefficient (both described in Section~\ref{body:div_coeff_natural_lang}) of ten publicly available LLM pre-training datasets (described in Section~\ref{appendix:datasets}).
-% We evaluate the cross diversity coefficient (described in Section~\ref{cross_div_coeff}) of eight publicly available LLM pre-training datasets (described in Section~\ref{section:datasets}).
-% We also compute the diversity coefficient (described in Section~\ref{div_coeff}) of ten publicly available LLM pre-training data sets (described in Section~\ref{section:datasets}).
-We also compute the diversity and cross diversity coefficients of two concatenated datasets: 
-1) C4 and WikiText-103, and 
-2) five sub-datasets of The Pile: Pile-CC, HackerNews, NIH ExPorter, PubMed, and USPTO (Appendix~\ref{appendix:concat_datasets}).
-In addition, we compute our conceptually well-motivated lower and upper bounds on the diversity coefficient (Section~\ref{method_ub_lb}).
+\textbf{Experiments:} We evaluate the diversity coefficient and cross diversity coefficient (Section~\ref{body:div_coeff_natural_lang}) of ten publicly available LLM pre-training datasets (Appendix~\ref{appendix:datasets}), two concatenated datasets---(1) C4 + WikiText-103 and (2) five sub-datasets of The Pile (Pile-CC, HackerNews, NIH ExPorter, PubMed, and USPTO; Appendix~\ref{appendix:concat_datasets})---and the two conceptual reference baselines (Section~\ref{method_ub_lb}).
 
-\textbf{Results:}
-Table~\ref{tab:div} reports the aforementioned diversity and cross diversity coefficients. 
-The key observations from our results are:
-\begin{itemize}
-    \item The cross diversity coefficients of pre-training datasets tend to be \textbf{3-5 times greater than the theoretical lower bound and, on average, half the upper bound.} 
-    Prominently, C4, The Pile, and Pile-CC exhibit the highest diversity coefficients (0.23 - 0.25). This aligns with intuition, as these are very large, web-crawl-based, internet-scale datasets. 
-    \item The diversity coefficients of pre-training datasets tend to be \textbf{2.7-4.76 times greater than the theoretical lower bound and, on average, half the upper bound.}
-    As expected, this is slightly lower than the cross diversity coefficient because the cross diversity coefficient compares batch embeddings from different, disjoint datasets.
-    % \item The measured diversity of Pile-CC is higher than that of C4, indicating a potentially more stringent preprocessing method applied to the Common Crawl corpus for Pile-CC, which contributes to enhanced data diversity.
-    % \item Three sub-datasets of The Pile---NIH ExPorter, PubMed Abstracts, and USPTO---show relatively low diversity (0.15 - 0.17), less than half of the upper bound (0.4). 
-    % These datasets are curated from specialized fields with regular formats and topics, which may account for this observation. 
-    % % For instance, patent backgrounds in USPTO may share similar formatting and semantics as do abstracts in NIH ExPorter or PubMed Abstracts.
-    % \item However, we observe that Pile-CC and HackerNews have higher diversity (.20 - .25), which may be attributed to their coverage of a broad range of topics. 
-    % % Among these, Pile-CC exhibits higher diversity, in line with its heterogeneous content composition.
-\end{itemize}
+\textbf{Results:} Table~\ref{tab:div} reports the 200-batch GPT-2 reference values (supplemented in Section~\ref{sec:matched_modern_baselines} by disjoint-batch re-evaluations with batch-level jackknife CIs, alternative baselines, and modern web corpora).
+Under the fixed GPT-2 probe, public web-crawl corpora (C4, The Pile, Pile-CC: $0.237$--$0.250$) and cross-diversity concatenations ($0.271$--$0.294$) exceed narrow specialized corpora (NIH ExPorter, USPTO, PubMed: $0.150$--$0.168$) and remain well below the degenerate uniform-token reference ($0.404$).
 
 
 \begin{figure*}[h!]
 \centering
-    \includegraphics[width=0.35\columnwidth]{plots/histogram_C4andwt_400tasks_bs512.png}
+    \includegraphics[width=0.35\columnwidth]{plots/histogram_c4andwt_400tasks_bs512.png}
     \includegraphics[width=0.35\columnwidth]{plots/violinplot_C4andwt_400tasks_bs512.png}
     \includegraphics[width=0.35\columnwidth]{plots/histogram_all_thepile_subds.png}
     \includegraphics[width=0.35\columnwidth]{plots/violin_plot_all_thepile_subds.png}
-  \caption{
-  \textbf{Distribution of pairwise batch distances reflects conceptual and semantic dataset properties, therefore increasing trust in the diversity and cross diversity coefficient.} 
-  Pairwise task distances from the concatenated C4 and WikiText-103 dataset (top) and concatenated five sub-datasets of The Pile (bottom) take on a multi-modal form according to dataset comparisons. 
+  \caption{ \textbf{Distribution of pairwise batch distances reflects conceptual and semantic dataset properties, therefore increasing trust in the diversity and cross diversity coefficient.} Pairwise task distances from the concatenated C4 and WikiText-103 dataset (top) and concatenated five sub-datasets of The Pile (bottom) take on a multi-modal form according to dataset comparisons.
   Pairwise distances are segmented by source datasets for each pair of batches (right), where each sub-distribution corresponds to a mode from the histograms (left).
-  Dotted lines denote the cross diversity coefficient of the concatenated C4 and WikiText-103 dataset (top) and concatenation of five sub-datasets of The Pile (bottom). 
-  These results show that combining batches from two different datasets computes a higher cross diversity, as expected. 
+  Dotted lines denote the cross diversity coefficient of the concatenated C4 and WikiText-103 dataset (top) and concatenation of five sub-datasets of The Pile (bottom).
+  These results show that combining batches from two different datasets computes a higher cross diversity, as expected.
   Therefore, these results align with human intuition, increasing the confidence in the diversity and cross diversity coefficients as diversity metrics.
   % that combining datasets from different sources increases the overall data diversity.
   }
@@ -90,15 +50,13 @@ The key observations from our results are:
 
 \subsection{Concatenation of Datasets of Different Sources Produces Higher Measured Diversity}
 
-\textbf{Experiments:} 
-To show that the concatenation of different datasets produces high diversity datasets, we measure the cross diversity coefficient of C4 plus WikiText-103, as well as of the five sub-datasets of The Pile in Table~\ref{tab:div}.
+\textbf{Experiments:} To show that the concatenation of different datasets produces high diversity datasets, we measure the cross diversity coefficient of C4 plus WikiText-103, as well as of the five sub-datasets of The Pile in Table~\ref{tab:div}.
 To understand the source of this increased diversity, we plot in Figure~\ref{fig:concat_div} the Task2Vec (cosine) distances between batches from individual datasets and distances of batches from the different datasets.
 
-\textbf{Results:}
-Our key observations are:
+\textbf{Results:} Our key observations are:
 \begin{itemize}
     \item The cross diversity coefficient for the C4 and WikiText-103 concatenated dataset is 0.2711, about +0.03-0.05 higher than that of each individual dataset.
-    \item The cross diversity coefficient for the concatenation of the five sub-datasets of the Pile is 0.2939 (Table~\ref{tab:div}), which is about +0.04-0.1 (Figure~\ref{fig:concat_div}) that of each individual dataset.
+    \item The cross diversity coefficient for the concatenation of the five sub-datasets of the Pile is 0.2939 (Table~\ref{tab:div}), which is about +0.04--0.1 higher than (Figure~\ref{fig:concat_div}) that of each individual dataset.
     % \item The concatenation of the five sub-datasets of The Pile achieves the highest diversity coefficient in Table~\ref{tab:div}. 
 \end{itemize}
 This increase in diversity occurs because concatenating datasets produces higher pairwise Task2Vec distances between batches from different datasets (see Figure~\ref{fig:concat_div}).
@@ -119,16 +77,14 @@ We compare distances between batches of individual sub-datasets and distances ac
 % We also segment these distances between batches across C4 and WikiText-103 in Figure~\ref{fig:concat_div}.
 % todo, report that we computed the dist hist of C4 wikitext-103 hist for 8 pager, then add \item bellow for it
 
-\textbf{Results:}
-Our key observations are:
+\textbf{Results:} Our key observations are:
 \begin{itemize}
     % 1. histograms have modes related to number of datasets.
-    \item Figure~\ref{fig:concat_div} (top, left) shows 3 modes. 
-    We confirm that the modes correspond to pairings of datasets in Figure~\ref{fig:concat_div} (top, right). 
-    For instance, the right-most mode, corresponding to distances with values higher than the cross diversity coefficient, consists of pairwise distances between C4 and WikiText-103 batches. 
+    \item Figure~\ref{fig:concat_div} (top, left) shows 3 modes.
+    We confirm that the modes correspond to pairings of datasets in Figure~\ref{fig:concat_div} (top, right).
+    For instance, the right-most mode, corresponding to distances with values higher than the cross diversity coefficient, consists of pairwise distances between C4 and WikiText-103 batches.
     This confirms intuitive properties we'd expect, i.e. we'd expect 3 modes given 2 datasets ($C^2_2 + 2 = 3$).
-    \item Similarly to the preceding point, Figure~\ref{fig:concat_div} (bottom, left) shows 15 modes, which is exactly the number expected in enumerating all possible pairs of batches from 5 datasets.\footnote{Given a 5 by 5 distance matrix, we'd expect the lower triangular portion plus the diagonal to be the number of pairings, so $C^5_2 + 5 = 15$.}
-    Due to overlaps in distance values we only see 11 modes in the Figure~\ref{fig:concat_div} (bottom, right).
+    \item Similarly to the preceding point, Figure~\ref{fig:concat_div} (bottom, left) shows 15 modes, which is exactly the number expected in enumerating all possible pairs of batches from 5 datasets.\footnote{Given a 5 by 5 distance matrix, we'd expect the lower triangular portion plus the diagonal to be the number of pairings, so $C^5_2 + 5 = 15$.} Due to overlaps in distance values we only see 11 modes in the Figure~\ref{fig:concat_div} (bottom, right).
     % \item We also observe that the combined datasets have an increased diversity coefficient compared to the individual data sets. 
     % We outlined this in the previous section, but we underscore it here to emphasize this semantic property.
     % \item We expect pairings of unrelated datasets to have higher cross diversity compared to pairings of related datasets.
@@ -154,29 +110,25 @@ These findings build trust in the cross diversity coefficient as a dataset diver
 % Distances between a task from Pile-CC and a task from HackerNews (sixth violin from the left) are distributed the lowest among pairwise distances above the diversity coefficient, which corresponds to the same line of reasoning.
 
 \subsection{Diversity Coefficient Captures LLM Pre-training Data Distributional Properties} \label{body:ginc}
-To instill further confidence in the diversity coefficient, we perform a correlation analysis with data distributional properties on the GINC dataset synthetic language dataset \citep{ginc}.
+To instill further confidence in the diversity coefficient, we perform a correlation analysis with data distributional properties on the GINC synthetic language dataset \citep{ginc}.
 GINC generates sequences by modeling how real documents are generated given a fixed number of latent document concepts through a mixture of Hidden Markov Models (HMM), where each HMM has a latent concept that models document statistics, e.g. wiki bio.
 Further details on GINC can be found in Section~\ref{appendix:ginc}.
 
-\textbf{Experiments:}
-Given that each GINC dataset is a mixture of HMMs with a fixed number of latent concepts (1-10,000), we plot how the diversity coefficient varies as the number of latent concepts increases for each dataset.
+\textbf{Experiments:} Given that each GINC dataset is a mixture of HMMs with a fixed number of latent concepts (1-10,000), we plot how the diversity coefficient varies as the number of latent concepts increases for each dataset.
 We plot this in Figure~\ref{fig:div_rsquared} (top) and fit a curve for GINC datasets with fixed vocabulary sizes of 50 and 150.
 Then we fix the number of latent concepts at 5 and 5000 and similarly plot how increasing the vocabulary size for the GINC dataset (50-10,000 unique tokens) increases the diversity coefficient.
 We plot this in Figure~\ref{fig:div_rsquared} (bottom) and fit a curve for GINC datasets with 5 latent concepts and 5000 latent concepts.
 
-\textbf{Results:}
-Our observations are as follows:
+\textbf{Results:} Our observations are as follows:
 \begin{itemize}
-    \item \textbf{Diversity coefficient increases with greater number of latent concepts.} 
-    Figure~\ref{fig:div_rsquared} (top) shows adding more latent concepts increases the diversity coefficient with diminishing returns.
+    \item \textbf{Diversity coefficient increases with greater number of latent concepts.} Figure~\ref{fig:div_rsquared} (top) shows adding more latent concepts increases the diversity coefficient with diminishing returns.
     We hypothesize that additional latent concepts introduce new and varied document-level statistics, resulting in an increase in the diversity coefficient.
     The $R^2$ is high, with values 0.952 and 0.898.
-    \item The diversity coefficient eventually saturates as more latent concepts are added. 
+    \item The diversity coefficient eventually saturates as more latent concepts are added.
     We hypothesize this is due to the small size of a synthetic data set vs. a real one.
     % We hypothesize this may be due to marginal increases in variation from increased overlap, 
     % e.g. wiki bios and autobiographical web pages may have syntactical and semantic similarities.
-    \item \textbf{Diversity coefficient increases with larger vocabularies.}
-    Figure~\ref{fig:div_rsquared} (bottom) shows the measured diversity coefficient increases at a seemingly exponential pace for larger vocab sizes.
+    \item \textbf{Diversity coefficient increases with larger vocabularies.} Figure~\ref{fig:div_rsquared} (bottom) shows the measured diversity coefficient increases at a seemingly exponential pace for larger vocab sizes.
     The $R^2$ is high with values 0.993 and 0.984.
     % \item We hypothesize the growth might be exponential because scaling the number of tokens produces a more diverse dataset by vastly increasing the number of ways to represent any sequence.
     % More formally, given a sequence $x$ of length $T_x$ and vocab size $|V|$, the number of ways to represent that sequence is approximately $|V|^{T_x}$.
@@ -188,8 +140,7 @@ These results show the diversity coefficient successfully captures different dis
     \centering
     \includegraphics[width=0.4\linewidth]{plots/div_nlatents_rsquared.png}
     \includegraphics[width=0.4\linewidth]{plots/div_vocab_rsquared.png}
-  \caption{\textbf{Diversity coefficient of GINC datasets with varying number of latent concepts and vocab sizes shows the diversity coefficient behaves as expected.}
-  The diversity coefficient increases and saturates with an increasing number of latent concepts (top) and exponentially increases with increasing vocab size (bottom).
+  \caption{\textbf{Diversity coefficient of GINC datasets with varying number of latent concepts and vocab sizes shows the diversity coefficient behaves as expected.} The diversity coefficient increases and saturates with an increasing number of latent concepts (top) and exponentially increases with increasing vocab size (bottom).
   This implies that increases in the measured diversity coefficient correspond to changes in LM pre-training data distributional properties that intuitively enable more diverse data. }
   %  $R^2$ measures how well the curves fit the observed values.
   \label{fig:div_rsquared}
@@ -198,31 +149,200 @@ These results show the diversity coefficient successfully captures different dis
 \subsection{GPT-4 Annotation Validates Diversity Metric Rankings} \label{sec:gpt4_validation}
 To further validate that the diversity coefficient captures human-recognizable diversity, we conduct a GPT-4 annotation study as a scalable proxy for human evaluation.
 
-\textbf{Experiments:}
-We sampled 30 pairs of text batches (8 samples each) from datasets with known different diversity coefficients: C4 (0.208), WikiText-103 (0.207), OpenWebText (0.199), and BookCorpus (0.160).
-For each pair, we presented both batches to GPT-4 (in randomized order to prevent position bias) and asked: ``Which collection exhibits greater topical and stylistic diversity?''
-We then compared GPT-4's judgment with the Task2Vec diversity coefficient ranking.
+\textbf{Experiments:} We sampled 30 pairs of text batches (8 samples each, up to 500 characters per sample) from datasets with distinct reference diversity coefficients measured under a matched small-batch validation configuration ($100$ batches of $128$ sequences): C4 (0.208), WikiText-103 (0.207), OpenWebText (0.199), and BookCorpus (0.160); note that under the larger $N=20 \times 512$ disjoint-batch setup in Table~\ref{tab:matched_modern_baselines}, OpenWebText and C4 lie within $0.002$ with overlapping confidence intervals.
+For each pair, we presented both batches to GPT-4o (\texttt{temperature=0.0}, randomized A/B order to prevent position bias) and asked: ``Which collection exhibits greater topical and stylistic diversity?''
+We then compared GPT-4o's judgment with the Task2Vec diversity coefficient ranking across all 30 pairs (6 pairs per comparison type, zero unclear responses).
 
-\textbf{Results:}
-GPT-4 agreed with the Task2Vec ranking in 24 out of 29 valid comparisons (\textbf{82.8\% agreement}, Cohen's $\kappa = 0.655$, indicating substantial agreement).
-Agreement was strongest when the diversity gap was large: pairs involving BookCorpus (div=0.160) versus web-scale datasets achieved 100\% agreement.
-Disagreements occurred primarily between datasets with very similar diversity coefficients (e.g., OpenWebText 0.199 vs.\ C4 0.208), where both collections are drawn from diverse web text and the distinction is subtle.
-These results provide evidence that the Task2Vec diversity coefficient captures a notion of diversity that aligns with an intelligent observer's judgment.
+\textbf{Results:} GPT-4o agreed with the Task2Vec ranking in \textbf{26 out of 30 comparisons} (\textbf{86.7\% agreement}, 95\% Wilson CI $[70.3\%, 94.7\%]$, Cohen's $\kappa = 0.73$, indicating substantial agreement).
+Agreement was 100\% (18/18) whenever comparing BookCorpus (0.160) against web-scale datasets and 100\% (6/6) on C4 vs.\ WikiText-103.
+All 4 disagreements occurred on OpenWebText (0.199) vs.\ C4 (0.208), where the two web corpora are separated by only $0.009$ and GPT-4o favored OpenWebText.
+These results provide human-proxy evidence that the Task2Vec diversity coefficient captures a recognizable notion of topical and stylistic diversity when corpus differences are clear.
 
 \subsection{Controlling for Confounding Factors} \label{sec:confounding}
 A natural concern is that merging datasets changes more than just diversity---it may also change vocabulary overlap with evaluation data or domain coverage.
-We conduct two ablations to isolate diversity's effect.
+We conduct two ablations to control for two candidate confounders.
 
-\textbf{Vocabulary overlap ablation.}
-We compute token-level Jaccard similarity between each training set (USPTO, PubMed, USPTO+PubMed) and evaluation sets (C4, OpenWebText2) using 5,000 samples per dataset.
+\textbf{Vocabulary overlap ablation.} We compute token-level Jaccard similarity between each training set (USPTO, PubMed, USPTO+PubMed) and evaluation sets (C4, OpenWebText2) using 5,000 samples per dataset.
 While type-level Jaccard (unique token overlap) trivially increases for the combined dataset due to larger vocabulary coverage, the frequency-weighted Jaccard actually \emph{decreases} (e.g., 0.364 $\to$ 0.281 for C4).
-This means the token frequency distribution of the combined dataset is \emph{less similar} to the evaluation data than either individual dataset, ruling out vocabulary overlap as a confounding factor for the performance improvements.
+This means the unigram frequency distribution of the combined dataset is \emph{less} similar to the evaluation data than either individual dataset, suggesting simple token-frequency overlap does not explain the lower C4 and OpenWebText2 cross-entropy.
 
-\textbf{Domain control ablation.}
-Neither USPTO (patents) nor PubMed (medical abstracts) is a domain match for our evaluation benchmarks (C4, OpenWebText2, MMLU).
-Yet the combined dataset (div=0.195) consistently achieves the best cross-entropy on diverse evaluation sets (Figure~\ref{fig:div_vs_val_ce}).
-On MMLU, the average accuracy across model families is essentially flat and within noise of the 0.25 chance floor---USPTO (0.234), PubMed (0.236), USPTO+PubMed (0.236)---so, consistent with Appendix~\ref{appendix:downstream_benchmarks}, we do not read these accuracy values as evidence either for or against the diversity ordering; the domain-control argument below rests on cross-entropy, not accuracy.
-Since no training domain matches the evaluation domain, the cross-entropy improvement is attributable to diversity rather than domain overlap.
+\textbf{Domain control ablation.} Neither USPTO (patents) nor PubMed (medical abstracts) is a direct domain match for general web text (C4, OpenWebText2).
+Yet the mixture ($\mathrm{div}=0.195$) achieves lower held-out cross-entropy than either component on most configurations (Figure~\ref{fig:div_vs_val_ce}).
+On MMLU, average accuracy across model families remains near the $0.25$ chance floor---USPTO ($0.234$), PubMed ($0.236$), USPTO+PubMed ($0.236$)---so, consistent with Appendix~\ref{appendix:downstream_benchmarks}, the domain-control comparison here rests on cross-entropy rather than question accuracy.
+We also evaluate domain-stratified MMLU validation slices directly below to test how USPTO, PubMed, and their mixture behave across medical versus out-of-domain slices.
+
+\subsection{Matched-Baseline Evaluation, Modern Pre-Training Corpora, and Lower-Bound Diagnostic} \label{sec:matched_modern_baselines}
+\textbf{Experiments:} To compare the Task2Vec diversity coefficient fairly against simpler baselines under identical sampling, we repaired a streaming batch-sampling bug in our evaluation pipeline (where resetting a constant shuffle seed inside the batch loop could repeat batches) and drew $N=20$ disjoint batches of $512$ sequences ($10{,}240$ documents per corpus, sequence length $128$, fixed seed $42$) across eleven real corpora spanning narrow technical text (\textsc{USPTO}, \textsc{PubMed Abstracts}, $50/50$ \textsc{USPTO+PubMed}), classic web/encyclopedic benchmarks (\textsc{WikiText-103}, \textsc{OpenWebText}, \textsc{C4}, \textsc{The Pile}), and modern LLM pre-training corpora (\textsc{SlimPajama-6B}, \textsc{FineWeb}, \textsc{FineWeb-Edu}, and \textsc{Dolma}/\textsc{Dolmino-Mix}).
+We also evaluate synthetic lower ($\mathrm{LB}$, $N=15$) and upper ($\mathrm{UB}$, $N=15$) conceptual reference bounds from Section~\ref{method_ub_lb}.
+For every corpus we compute batch-level jackknife $95\%$ confidence intervals ($t_{N-1}$ over $N$ batches, since pairwise distances form a degree-2 U-statistic whose naive pair SE understates variance), decompose cross-seed adaptation/Monte Carlo noise versus single-seed batch-sampling uncertainty across seeds $\{42, 43, 44\}$ ($N=15$, holding cached batches fixed) on \textsc{PubMed}, \textsc{C4}, and \textsc{FineWeb-Edu}, and evaluate matched baselines on subsamples drawn from the exact same batches: pooled $200$-document ($10$/batch; $150$ for $\mathrm{LB}$ and $\mathrm{UB}$) Vendi Score~\citep{friedman2022vendi} and R\'enyi Kernel Entropy~\citep{jalali2023rke} using \texttt{all-MiniLM-L6-v2} (SBERT), \texttt{bge-base-en-v1.5} (BGE), and mean-pooled non-padding GPT-2 last-layer hidden states, within-batch $\mathrm{Distinct}$-$n$ ($n \in \{1,2,3,4\}$)~\citep{li2016diversity} ($10{,}240$ docs), and $20$-topic LDA entropy~\citep{blei2003latent} ($2{,}000$ docs, $100$/batch).
+
+\begin{table*}[h]
+\centering
+\caption{\textbf{Under matched disjoint-batch evaluation across eleven real corpora, Task2Vec separates narrow technical domains from modern web corpora and aligns linearly with BGE Vendi and $\mathrm{Distinct}$-$1/2$, while $\mathrm{LB}$ exhibits a GPT-2 probe head-adaptation sensitivity.} Entries report Task2Vec diversity coefficient (with $95\%$ batch-jackknife CI over $N=20 \times 512$ disjoint sequences; $N=15$ for $\mathrm{LB}$ and $\mathrm{UB}$), pooled $200$-document ($150$ for $\mathrm{LB}$/$\mathrm{UB}$) SBERT Vendi, BGE Vendi, and mean-pooled GPT-2 hidden-state Vendi, mean within-batch $\mathrm{Distinct}$-$1/2$ ($10{,}240$ docs), and $20$-topic LDA entropy ($2{,}000$ docs). }
+\label{tab:matched_modern_baselines}
+\vskip 0.08in
+\begin{small}
+\begin{tabular}{lccccccc}
+\toprule
+Corpus & Task2Vec [95\% CI] & SBERT Vendi & BGE Vendi & GPT-2 Vendi & Dist-1 & Dist-2 & LDA $H$ \\
+\midrule
+USPTO & 0.1609 [0.1597, 0.1621] & 74.31 & 18.89 & 1.026 & 0.124 & 0.538 & 2.024 \\
+PubMed Abstracts & 0.1729 [0.1719, 0.1739] & 89.93 & 16.71 & 1.026 & 0.154 & 0.633 & 1.888 \\
+USPTO + PubMed (50/50) & 0.1799 [0.1790, 0.1809] & 92.71 & 19.76 & 1.030 & 0.152 & 0.614 & 1.994 \\
+WikiText-103 & 0.2277 [0.2266, 0.2288] & 101.80 & 32.14 & 1.039 & 0.218 & 0.711 & 2.134 \\
+FineWeb-Edu & 0.2327 [0.2319, 0.2334] & 106.64 & 28.64 & 1.027 & 0.188 & 0.701 & 2.010 \\
+C4 & 0.2392 [0.2380, 0.2403] & 107.22 & 30.24 & 1.035 & 0.201 & 0.714 & 1.993 \\
+The Pile & 0.2406 [0.2392, 0.2420] & 117.70 & 29.30 & 1.070 & 0.191 & 0.663 & 2.363 \\
+Dolma (Dolmino-Mix) & 0.2410 [0.2400, 0.2420] & 109.70 & 28.52 & 1.038 & 0.190 & 0.681 & 1.965 \\
+OpenWebText & 0.2411 [0.2393, 0.2429] & 91.03 & 27.72 & 1.030 & 0.191 & 0.688 & 1.598 \\
+FineWeb & 0.2449 [0.2430, 0.2468] & 104.66 & 29.19 & 1.030 & 0.200 & 0.718 & 1.840 \\
+SlimPajama-6B & 0.2524 [0.2513, 0.2535] & 109.86 & 31.04 & 1.052 & 0.207 & 0.723 & 2.184 \\
+\midrule
+Ref.\ Lower ($\mathrm{LB}$, $N=15$) & 0.1820 [0.1402, 0.2238] & 1.00 & 1.00 & 1.000 & 0.000 & 0.000 & 0.000 \\
+Ref.\ Upper ($\mathrm{UB}$, $N=15$) & 0.3739 [0.3735, 0.3743] & 10.44 & 6.12 & 1.008 & 0.559 & 1.000 & 2.858 \\
+\bottomrule
+\end{tabular}
+\end{small}
+\end{table*}
+
+\textbf{Results:} Table~\ref{tab:matched_modern_baselines} and Figure~\ref{fig:exp11_a2_corpora_ci} establish four concrete findings:
+\begin{enumerate}
+    \item \textbf{Consistent ordering across classic and modern corpora:} Narrow technical corpora score lowest (\textsc{USPTO} $0.1609$, \textsc{PubMed} $0.1729$), interleaved $50/50$ \textsc{USPTO+PubMed} strictly exceeds both components ($0.1799$, two-sample U-statistic difference $+0.0190$ vs.\ \textsc{USPTO} and $+0.0071$ vs.\ \textsc{PubMed}, both jackknife $\mathrm{SE} = 0.0007$ and bootstrap $p < 10^{-3}$), \textsc{FineWeb-Edu} ($0.2327$) scores cleanly below unfiltered \textsc{FineWeb} ($0.2449$)---reflecting educational quality filtering narrowing topical breadth---and curated multi-source \textsc{SlimPajama-6B} ($0.2524$) ranks highest among real corpora.
+    \item \textbf{Seed noise vs.\ batch-sampling uncertainty:} Holding the cached batches fixed while varying only the head-adaptation and Monte Carlo Fisher seed across $\{42, 43, 44\}$ ($N=15$), the between-seed standard deviation is smaller than or comparable to the single-seed batch-jackknife standard error on \textsc{PubMed} ($0.00037$ over $\{0.1731, 0.1735, 0.1728\}$ vs.\ $0.00060$), \textsc{C4} ($0.00006$ over $\{0.2390, 0.2389, 0.2389\}$ vs.\ $0.00065$), and \textsc{FineWeb-Edu} ($0.00052$ over $\{0.2329, 0.2326, 0.2336\}$ vs.\ $0.00044$ at seed $42$; seed $44$ single-seed jackknife $\mathrm{SE}=0.00103$).
+    \item \textbf{Honest baseline agreement and compute cost:} Once all baselines share identical bug-free disjoint batches across the $n=11$ real corpora, Task2Vec correlates strongly linearly with BGE Vendi ($r=0.935, p<0.001$; $\rho=0.518, \tau=0.345$), $\mathrm{Distinct}$-$1$ ($r=0.913, p<0.001$; $\rho=0.618, \tau=0.491$), $\mathrm{Distinct}$-$2$ ($r=0.894, p<0.001$; $\rho=0.736, \tau=0.600$), and SBERT Vendi ($r=0.820, p=0.002$; $\rho=0.636, \tau=0.564$), whereas mean-pooled GPT-2 hidden-state Vendi ($r=0.486, p=0.130$) and $20$-topic LDA ($r=0.083, p=0.807$) correlate weakly.
+    However, Task2Vec is substantially costlier: on a $16$\,GB RTX~A4000, $N=20 \times 512$ batches ($10{,}240$ docs) require a median of $1{,}511$\,s ($\sim 25$\,min, $3.84$\,GB peak VRAM), compared to $1.3$\,s for $\mathrm{Distinct}$-$n$ ($10{,}240$ docs), $4.5$\,s for SBERT ($2{,}560$ encoded docs), $38.4$\,s for BGE ($2{,}560$ encoded docs), $5.3$\,s for GPT-2 embeddings ($1{,}280$ encoded docs), and $13.3$\,s for LDA ($2{,}000$ docs); $\mathrm{Distinct}$-$n$ and BGE Vendi therefore provide effective cheap lexical/semantic screens, while Task2Vec provides task-adaptation Fisher geometry at higher cost.
+    \item \textbf{Honest $\mathrm{LB}$ diagnostic:} Whereas all semantic baselines collapse on constant-token $\mathrm{LB}$ ($\mathrm{Vendi}=1.00$, $\mathrm{Distinct}=0.000$) and $\mathrm{UB}$ approaches maximal Fisher separation ($0.3739$), GPT-2 Task2Vec yields an elevated, high-variance $\mathrm{LB}$ estimate ($0.1820$ $[0.1402, 0.2238]$) whereas Pythia-160M yields $0.0552$ $[0.0356, 0.0749]$ (Section~\ref{sec:probe_sensitivity}).
+    A diagnostic ($N=10 \times 512$) confirms why: under GPT-2, repeating a random rare token ID ($41905$) gives $0.1877$ ($[0.0803, 0.2950]$) after $5$ adaptation epochs (close to the $0$-epoch frozen baseline $0.2126$ $[0.2064, 0.2188]$), whereas repeating the high-frequency token \texttt{" the"} (ID $262$) drops to $0.1049$ ($[0.0649, 0.1449]$).
+    Thus, while $\mathrm{UB}$ remains a reliable ceiling reference, constant single-token $\mathrm{LB}$ depends on the probe's head-adaptation behavior on out-of-distribution repetitive tokens and should be interpreted qualitatively rather than as a hard floor.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{plots/exp11_a2_corpora_ci.png}
+\caption{\textbf{Disjoint-batch Task2Vec diversity across eleven real corpora cleanly separates domain-specific technical datasets from broad web and curated pre-training mixes.} Error bars show $95\%$ leave-one-batch-out jackknife confidence intervals ($N=20 \times 512$ for real corpora; $N=15 \times 512$ for $\mathrm{LB}$ and $\mathrm{UB}$).}
+\label{fig:exp11_a2_corpora_ci}
+\end{figure}
+
+\subsection{Sensitivity to Batch Construction on Fixed Data} \label{sec:batching_control}
+Because Task2Vec compares task embeddings computed per batch, holding total documents fixed while changing how documents are grouped into batches directly isolates batch-construction effects.
+Using the exact same $10{,}240$ cached documents ($5{,}120$ \textsc{USPTO} $+$ $5{,}120$ \textsc{PubMed}, $N=20$ batches of size $512$), we evaluate four grouping protocols: (1) \emph{uniform interleaved} (shuffled $50/50$ per batch), (2) \emph{length-sorted} (batches formed after sorting by GPT-2 token length), (3) \emph{source-homogeneous} ($10$ pure \textsc{USPTO} batches $+$ $10$ pure \textsc{PubMed} batches), and (4) \emph{semantic-clustered} (sorted by first principal component of \texttt{all-MiniLM-L6-v2} embeddings).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.68\linewidth]{plots/exp11_a3_batching_control.png}
+\caption{\textbf{Batch construction shifts measured Task2Vec diversity across the exact same $10{,}240$ \textsc{USPTO+PubMed} documents from $0.1811$ to $0.2435$.} Error bars show $95\%$ batch-jackknife confidence intervals ($N=20 \times 512$).
+Standardized random batch shuffling is required when comparing diversity coefficients across corpora.}
+\label{fig:exp11_a3_batching_control}
+\end{figure}
+
+Figure~\ref{fig:exp11_a3_batching_control} shows that holding the underlying corpus fixed, grouping documents by token length increases the score from $0.1811$ ($[0.1794, 0.1828]$, pair std $0.0026$) to $0.2018$ ($[0.1883, 0.2154]$, $+0.0207$, two-sample jackknife Wald $p=0.0015$, treating reshuffled batches as independent), separating pure sources yields $0.2264$ ($[0.2234, 0.2295]$, within-\textsc{USPTO} $0.1610$, within-\textsc{PubMed} $0.1728$, cross-source mean $0.2800$; $+0.0453$, $p<10^{-3}$), and semantic clustering yields $0.2435$ ($[0.2364, 0.2506]$, $+0.0624$, $p<10^{-3}$).
+Uniform batch mixing causes each $512$-document batch to approach the same empirical mixture distribution by the Law of Large Numbers, shrinking between-batch distance.
+We therefore treat uniform random batching with fixed batch size as a required reporting protocol for cross-corpus comparisons.
+
+\subsection{Synthetic HMM Falsification, Variety/Balance/Disparity Controls, and Batch Averaging} \label{sec:ginc_controls}
+\textbf{Experiments:} To test whether Task2Vec simply reacts to superficial sample counts or instead responds to genuine structural diversity~\citep{su2026embdiv}, we construct $50$-symbol hidden Markov grammar mixtures with $N=15 \times 128$ sequences under four sweeps: \emph{variety} ($K \in \{1, 2, 5, 10, 20\}$ distinct HMM concepts), \emph{exact duplication} ($K \in \{1, 2, 5, 10, 20\}$ identical copies of concept $0$---a mandatory invariance falsification check), \emph{disparity} ($K=5$ concepts interpolating transition/start parameters $T_k = (1-\varepsilon)T_0 + \varepsilon T_k^{\text{indep}}$ for $\varepsilon \in \{0.0, 0.25, 0.5, 1.0\}$), and \emph{balance skew} ($K=2$ concepts with weights $[p, 1-p]$ for $p \in \{0.50, 0.85, 0.99\}$).
+We run all four sweeps under both \emph{document-grouped} generation ($10{,}240$-token single-concept documents chunked sequentially into $128$-token blocks, matching Section~\ref{body:ginc}) and \emph{i.i.d.\ sequence-level} generation (each $128$-token sequence sampled independently from the mixture).
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{plots/exp11_a4_ginc_controls.png}
+\caption{\textbf{Under document-grouped GINC batches matching Section~\ref{body:ginc}, Task2Vec increases with concept variety, disparity, and balance while remaining strictly invariant to exact concept duplication.} Under uniform i.i.d.\ short-sequence mixing (dashed gray curve in left panel), between-batch differences average out ($\sim 0.029$) across $K \le 20$ on a $50$-symbol grammar.
+Error bars show $95\%$ batch-jackknife confidence intervals ($N=15 \times 128$).}
+\label{fig:exp11_a4_ginc_controls}
+\end{figure*}
+
+\textbf{Results:} Under document-grouped sampling (Figure~\ref{fig:exp11_a4_ginc_controls}), Task2Vec passes the exact-duplication falsification test cleanly: identical copies of concept $0$ remain flat across $K \in \{1,2,5,10,20\}$ ($0.0291, 0.0288, 0.0283, 0.0285, 0.0285$).
+By contrast, adding genuinely distinct concepts raises diversity from $0.0283$ ($K=1$) through $0.0359$ ($K=2$), $0.0497$ ($K=5$), and $0.0537$ ($K=10$) before dipping non-monotonically to $0.0437$ ($[0.0336, 0.0539]$) at $K=20$ once $K$ approaches the $24$-document budget ($r=0.481, \rho=0.700, \tau=0.600$; $n=5, p_\rho=0.188, p_\tau=0.233$), disparity increases with $\varepsilon$ ($0.0284 \to 0.0314 \to 0.0314 \to 0.0431$; $r=0.948, \rho=1.0, \tau=1.0$; $n=4, p_r=0.052, p_\tau=0.083$), and skewing balance toward one concept decreases diversity ($0.0368 \to 0.0336 \to 0.0283$; $r=-0.928, \rho=-1.0, \tau=-1.0$; $n=3, p_r=0.243, p_\tau=0.333$); given the small grid sizes ($n \le 5$), these descriptive trend correlations do not reach $\alpha = 0.05$ significance.
+Notably, SBERT Vendi ($1.25$–$1.32$) and LDA entropy ($2.68$–$2.87$) fail to resolve these synthetic shifts, whereas within-batch $\mathrm{Distinct}$-$(1\text{--}4)$ resolves variety ($0.117 \to 0.204$) and remains duplication-invariant ($0.117\text{--}0.118$).
+Under uniform i.i.d.\ short-sequence mixing on this $50$-symbol vocabulary, Task2Vec stays flat near its noise floor ($\sim 0.029$) across $K \in [1, 20]$ because every batch approximates the same mixture distribution, directly corroborating the batch-averaging mechanism quantified in Section~\ref{sec:batching_control}.
+
+\subsection{Cross-Probe Architecture and Tokenizer Sensitivity} \label{sec:probe_sensitivity}
+To test whether Task2Vec dataset rankings depend on GPT-2's specific architecture or $50{,}257$-token BPE vocabulary, we recompute the Task2Vec diversity coefficient on the exact same $N=15$ cached document sets across eight real corpora using two additional probe architectures: \texttt{EleutherAI/pythia-160m}~\citep{biderman2023pythia} ($160$\,M, GPT-NeoX BPE) and \texttt{Qwen/Qwen2.5-0.5B}~\citep{qwen2025technicalreport} ($494$\,M, $151{,}936$-token BPE, \texttt{bfloat16} weights with float32 Fisher accumulation, $\mathrm{micro\_batch}=8$).
+
+\begin{table*}[h]
+\centering
+\caption{\textbf{Corpus diversity rankings remain strongly correlated across GPT-2 ($124$\,M), Pythia-160M, and Qwen2.5-0.5B ($494$\,M) despite architecture and tokenizer shifts.} Values show Task2Vec diversity coefficient with $95\%$ batch-jackknife CIs on matched $N=15 \times 512$ batches.}
+\label{tab:probe_sensitivity}
+\vskip 0.08in
+\begin{small}
+\begin{tabular}{lccc}
+\toprule
+Corpus ($N=15 \times 512$) & GPT-2 ($124$\,M) & Pythia-160M & Qwen2.5-0.5B ($494$\,M) \\
+\midrule
+USPTO & 0.1605 [0.1595, 0.1614] & 0.1437 [0.1368, 0.1507] & 0.0631 [0.0619, 0.0644] \\
+PubMed Abstracts & 0.1731 [0.1718, 0.1744] & 0.1543 [0.1508, 0.1577] & 0.0663 [0.0657, 0.0669] \\
+USPTO + PubMed (50/50) & 0.1805 [0.1795, 0.1816] & 0.1688 [0.1644, 0.1732] & 0.0704 [0.0694, 0.0715] \\
+WikiText-103 & 0.2272 [0.2258, 0.2287] & 0.1868 [0.1631, 0.2106] & 0.0865 [0.0848, 0.0882] \\
+FineWeb-Edu & 0.2329 [0.2319, 0.2338] & 0.2048 [0.1950, 0.2145] & 0.1133 [0.1090, 0.1175] \\
+C4 & 0.2390 [0.2376, 0.2404] & 0.2530 [0.1768, 0.3292] & 0.1118 [0.1089, 0.1147] \\
+OpenWebText & 0.2412 [0.2388, 0.2436] & 0.2145 [0.1664, 0.2625] & 0.1061 [0.0960, 0.1162] \\
+FineWeb & 0.2453 [0.2428, 0.2478] & 0.2035 [0.1935, 0.2134] & 0.1202 [0.1137, 0.1267] \\
+\midrule
+Rank / linear corr.\ vs.\ GPT-2 & --- & $r=0.872, \rho=0.833, \tau=0.714$ & $r=0.948, \rho=0.905, \tau=0.786$ \\
+\bottomrule
+\end{tabular}
+\end{small}
+\end{table*}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{plots/exp11_a5_probes.png}
+\caption{\textbf{GPT-2, Pythia-160M, and Qwen2.5-0.5B preserve corpus diversity rankings ($r \ge 0.86, \rho \ge 0.79$) while differing in absolute scale.} Bars show matched $N=15 \times 512$ Task2Vec diversity coefficients across all eight shared corpora.}
+\label{fig:exp11_a5_probes}
+\end{figure}
+
+Across the eight real corpora (Table~\ref{tab:probe_sensitivity}, Figure~\ref{fig:exp11_a5_probes}), GPT-2 correlates strongly with Qwen2.5-0.5B ($r=0.948, p=0.0003$; Spearman $\rho=0.905, p=0.002$; Kendall $\tau=0.786, p=0.006$) and Pythia-160M ($r=0.872, p=0.005$; $\rho=0.833, p=0.010$; $\tau=0.714, p=0.014$), and Pythia-160M correlates strongly with Qwen2.5-0.5B ($r=0.862, p=0.006$; $\rho=0.786, p=0.021$; $\tau=0.643, p=0.031$).
+Because Qwen2.5-0.5B operates on a $3\times$ larger output head ($151{,}936$ tokens) with narrower overall scores ($0.0631\text{--}0.1202$), absolute values are specific to a fixed probe network rather than directly comparable across different probes.
+
+\subsection{Domain-Stratified MMLU Validation Slices and Checkpoint Forensics} \label{sec:mmlu_slices_forensics}
+\textbf{Experiments:} Following Section~\ref{sec:confounding}, we evaluate all $20$ publicly released GPT-2 pre-training checkpoints on four balanced $250$-question MMLU validation slices constructed from the test split: \emph{Medical} (college medicine, clinical knowledge, professional medicine, anatomy), \emph{Law \& Business} (professional law, accounting, management), \emph{STEM} (college mathematics, computer science, physics, chemistry), and \emph{Humanities/Social} (history, philosophy, jurisprudence, moral scenarios).
+In addition, prompted by two anomalous Mixture cells noted during audit, we perform a parameter-count and token-embedding SHA-256 integrity audit of all checkpoints.
+
+\begin{table*}[h]
+\centering
+\caption{\textbf{Balanced MMLU domain-slice cross-entropy is lowest for the mixed corpus in all five verified distinct GPT-2 triplets, while embedding checksums expose two duplicated checkpoints.} Lower is better; bold marks the lowest balanced macro-CE per verified triplet.
+Per-slice $95\%$ question-level CIs have half-widths of $\approx 0.06\text{--}0.11$; note that \texttt{810M (2B) USPTO} is absent from the $20$ released GPT-2 checkpoints. }
+\label{tab:mmlu_slices}
+\vskip 0.08in
+\begin{small}
+\begin{tabular}{llccccc}
+\toprule
+Model / Tokens & Training Data & Macro-CE & Medical & Law \& Bus. & STEM & Humanities \\
+\midrule
+51M (557M) & USPTO & 5.1123 & 4.735 & 5.272 & 4.537 & 5.904 \\
+51M (557M) & PubMed & 5.5285 & 4.816 & 5.520 & 5.454 & 6.324 \\
+51M (557M) & USPTO + PubMed & \textbf{4.9906} & \textbf{4.484} & \textbf{5.111} & 4.586 & \textbf{5.781} \\
+\midrule
+51M (1.31B) & USPTO & 5.1050 & 4.768 & 5.310 & 4.545 & 5.797 \\
+51M (1.31B) & PubMed & 5.5812 & 4.904 & 5.606 & 5.491 & 6.324 \\
+51M (1.31B) & USPTO + PubMed & \textbf{4.9465} & \textbf{4.457} & \textbf{5.132} & \textbf{4.545} & \textbf{5.652} \\
+\midrule
+117M (2.2B) & USPTO & 4.4881 & 4.109 & 4.618 & \textbf{3.945} & 5.281 \\
+117M (2.2B) & PubMed & 5.1088 & 4.475 & 4.977 & 5.048 & 5.935 \\
+117M (2.2B) & USPTO + PubMed & \textbf{4.3281} & \textbf{3.800} & \textbf{4.459} & 3.953 & \textbf{5.100} \\
+\midrule
+345M (2.2B) & USPTO & 4.2202 & 3.789 & 4.357 & \textbf{3.712} & 5.022 \\
+345M (2.2B) & PubMed & 4.9335 & 4.292 & 4.709 & 4.920 & 5.813 \\
+345M (2.2B) & USPTO + PubMed & \textbf{4.1066} & \textbf{3.545} & \textbf{4.228} & 3.746 & \textbf{4.908} \\
+\midrule
+1.5B (180M) & USPTO & 5.2265 & 4.785 & 5.319 & 4.838 & 5.964 \\
+1.5B (180M) & PubMed & 5.4770 & 4.766 & 5.472 & 5.423 & 6.247 \\
+1.5B (180M) & USPTO + PubMed & \textbf{4.9960} & \textbf{4.423} & \textbf{5.112} & \textbf{4.628} & \textbf{5.822} \\
+\midrule
+204M (1.31B) & USPTO & 4.5184 & 4.051 & 4.736 & 3.902 & 5.384 \\
+204M (1.31B) & PubMed & 5.1583 & 4.491 & 4.931 & 5.147 & 6.064 \\
+204M (1.31B)$^\dagger$ & USPTO + PubMed$^\dagger$ & 4.5184$^\dagger$ & 4.051$^\dagger$ & 4.736$^\dagger$ & 3.902$^\dagger$ & 5.384$^\dagger$ \\
+\midrule
+810M (2B) & PubMed & 4.8323 & 4.188 & 4.564 & 4.803 & 5.775 \\
+810M (2B)$^\dagger$ & USPTO + PubMed$^\dagger$ & 4.4881$^\dagger$ & 4.109$^\dagger$ & 4.618$^\dagger$ & 3.945$^\dagger$ & 5.281$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\end{small}
+\end{table*}
+
+\textbf{Results:} Across all five non-duplicate GPT-2 triplets ($51$M/$557$M, $51$M/$1.31$B, $117$M/$2.2$B, $345$M/$2.2$B, and $1.5$B/$180$M), the $50/50$ mixture achieves the lowest balanced macro cross-entropy across the four MMLU slices---as well as the lowest Medical cross-entropy---compared to both \textsc{USPTO} and \textsc{PubMed} individually (Table~\ref{tab:mmlu_slices}).
+Our weight-integrity audit resolves the two anomalous checkpoints marked with $^\dagger$: the archived \texttt{204M-1.31B} mixture checkpoint shares an identical $203{,}668{,}480$ parameter count and token-embedding SHA-256 hash (\texttt{5e18ed7ebef4bc90}) with \texttt{204M-1.31B-USPTO} (yielding identical slice CEs to four decimals), and the archived \texttt{810M-2B} mixture checkpoint has $124{,}439{,}808$ parameters and an identical token-embedding SHA-256 hash (\texttt{4f9287db3444916a}) to \texttt{117M-2.2B-USPTO}.
+Rather than hiding or dropping those rows silently, we exclude them from authentic mixture tallies and report the checksum finding explicitly.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -1,24 +1,19 @@
-\section{Discussion}
-Our work extends, examines, and thus validates the application of the Task2Vec diversity coefficient to a new modality---natural language---and demonstrates that open LLMs are pre-trained on formally diverse data.
-% Through an extensive set of experiments that verifies intuitive properties of a diversity metric, we instill confidence in the diversity coefficient method, and therefore effectively formalize the concept of data diversity.
-% Our conceptually well-motivated lower and upper bounds on the diversity coefficient aid in the understanding of the magnitude of the diversity coefficient.
-% Although the bounds we propose only apply to sequence data with a symbolic vocabulary, using a multi-modal embedding method (e.g. a multi-modal probe network) can easily address this limitation.
+\section{Discussion and Limitations}
+Our work extends, examines, and stress-tests the Task2Vec diversity coefficient for natural language pre-training corpora across controlled synthetic benchmarks, modern web datasets, alternative diversity metrics, and 45 pre-training table rows across 15 model-budget configurations.
+We highlight both what the metric reliably captures and the methodological conditions and scope limits established by our controls.
 
-\paragraph{Limitations.}
-While our controlled experiments show a consistent positive trend between diversity and evaluation performance across our 44 pre-trained models (Figure~\ref{fig:div_vs_val_ce}), we acknowledge important caveats.
-First, the diversity range in our interventional experiments is narrow (0.158--0.195), as it is bounded by available training corpora in the specialized domains (patents and medical abstracts).
-Extending these experiments to larger diversity ranges with more diverse web-scale datasets would strengthen the conclusions.
-Second, none of four downstream accuracy benchmarks---ARC-Easy, HellaSwag, WinoGrande, and LAMBADA---shows a statistically significant correlation with diversity across the 25 evaluated models (all $p>0.18$; Appendix~\ref{appendix:downstream_benchmarks}).
-The low absolute accuracies are consistent with a floor effect, but this experiment cannot distinguish that explanation from the absence of a diversity--accuracy relationship at this scale.
-We therefore base our diversity$\to$performance claim on the cross-entropy results---a continuous log-likelihood metric of the kind shown to retain capability signal that accuracy's argmax discretization destroys at small scale \citep{schaeffer2024elusive}---while the four accuracy benchmarks provide no supporting evidence in this setting.
-Continuous per-choice re-scoring of MMLU across the same models---mean $\log P(\mathrm{correct})$ and its margin over incorrect choices---also shows no significant correlation with diversity (Appendix~\ref{appendix:downstream_benchmarks}).
-At this scale, the diversity signal thus appears in corpus-level next-token prediction but not in question-level benchmark metrics, whether discrete or continuous.
+\paragraph{Limitations and practical guidance.}
+First, \textbf{batch-construction sensitivity requires uniform shuffling}: because the diversity coefficient summarizes inter-batch Fisher distances, grouping identical documents by source domain, length, or semantic cluster systematically shifts the score relative to uniform random shuffling (Section~\ref{sec:experiments}).
+Practitioners comparing corpora or mixtures must therefore uniformly shuffle streams prior to drawing disjoint batches and report uncertainty using batch-level U-statistic jackknife or bootstrap intervals rather than treating $\binom{N}{2}$ pairs as independent.
+Second, \textbf{computational cost versus cheap baselines}: computing Task2Vec embeddings adapts a probe LM head and accumulates Monte Carlo Fisher gradients for each batch, making it substantially slower than $n$-gram ratios or frozen sentence-encoder pooling (benchmarked on matched hardware in Section~\ref{sec:experiments}).
+We recommend Distinct-$n$ and sentence-encoder Vendi Scores for rapid lexical or semantic triage, reserving Task2Vec when parameter-sensitivity shifts across corpora are of primary interest.
+Third, \textbf{probe and tokenizer dependence}: while relative corpus rankings are strongly preserved across GPT-2, Pythia-160M, and Qwen2.5-0.5B, absolute magnitudes shift with probe architecture and vocabulary size, so cross-corpus comparisons must hold the probe and tokenizer fixed.
+Fourth, \textbf{narrow empirical pre-training scope and null downstream accuracy}: our controlled pre-training runs span 51M--7B models trained on 6.36M--2.2B tokens over one specialized domain pair (USPTO and PubMed Abstracts, diversity 0.158--0.195).
+Within this regime, diversity associates negatively with held-out C4 and OpenWebText2 cross-entropy overall, yet shows exceptions on individual triplets and exhibits no significant correlation with question-level accuracy or MMLU per-choice log-likelihoods across the 25 authentic checkpoints (Appendix~\ref{appendix:downstream_benchmarks}).
+Finally, our synthetic reference points calibrate extreme distributions rather than acting as strict bounds: uniform random tokens maximize token entropy without learnable structure, and constant-token inputs yield degenerate near-zero Fisher curvature sensitive to Monte Carlo sampling noise.
 
-One potential limitation of our method is the need for a data representation.
-Although the requirement for a data representation might seem restrictive, we argue that it is an inherent aspect of data processing.
-Choosing symbols (e.g., one-hot vectors), raw pixels, etc. \textbf{is} a choice of data representation.
-We suggest deep learning representations due to their overwhelming success in machine learning, e.g. in computer vision \citep{alexnet, resnet}, natural language processing \citep{bert, gpt3, chowdhery2022palm, gpt4, google2023palm2}, game playing \citep{alphago, atari1, EfficientZero}, theorem proving \citep{skiptree, gptf, pact}, code \citep{codex} and more.
-In addition, widely available open-source pre-trained models (e.g. CLIP \citep{clip}, LLaMA \citep{llama}, etc.) have made choosing a good embedding method easier. Another potential limitation of the diversity coefficient is the need to fine-tune a probe-network. Though this does introduce some computational overhead, it is relatively small (fine-tuning only the final layer) and outweighed by the utility of using information-rich Task2Vec embeddings. %and since compute requirements do \textit{not} necessarily scale with dataset size, we believe the small cost of the compute overhead is much outweighed by the richness of Task2Vec embeddings in representing the informational content of a text batch. 
+\paragraph{Outlook.}
+When applied with uniform disjoint batching, batch-level uncertainty, and fixed probe networks, the diversity coefficient provides a reproducible structural diagnostic complementing deduplication, mixture optimization, and quality filtering in data-centric LLM development.
 % In addition, we explore random networks and models with no fine-tuning, to make our method more accessible \ref{appendix:div_parameters}.
 % We hypothesize that as long a consistent model/method is used to create the task embeddings, the exact model might not play a crucial role---because we only need comparable distances that depend on the data/task. 
 

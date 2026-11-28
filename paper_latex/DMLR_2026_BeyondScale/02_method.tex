@@ -3,99 +3,87 @@
 \begin{figure*}[h!]
 \centering
     \includegraphics[width=0.5\columnwidth]{plots/diversity_project_figure_spreadout_cropped.jpg}
-  \caption{
-  \textbf{The process of computing the diversity coefficient for a dataset proceeds through three main stages:} (a) randomly sampling batches of text from the dataset, (b) computing the Task2Vec embeddings for each sampled batch, and (c) calculating the expected pairwise cosine distance between the Task2Vec embeddings of the sampled data.
-  }
-  % The first five violins show distributions of pairs of batches from the same dataset. The remaining violins show distance distributions between pairs where no two batches in a pair are from the same dataset. 
+  \caption{ \textbf{The process of computing the diversity coefficient for a dataset proceeds through three main stages:} (a) uniformly shuffling and sampling disjoint batches of text from the dataset, (b) computing the Task2Vec embeddings for each sampled batch, and (c) calculating the expected pairwise distance between the Task2Vec embeddings with batch-level uncertainty. }
   \label{fig:div_pipeline}
 \end{figure*}
 
-Our aim is to formalize the concept of data diversity and empirically demonstrate, through \textit{interventional} experiments, its positive relationship with the evaluation performance of the validation set.  
-We estimate the diversity of a dataset through the Task2Vec diversity coefficient for natural language, which embeds randomly sampled batches of data using Task2Vec embeddings \citep{task2vec} and computes the expected cosine distance between these (see Figure~\ref{fig:div_pipeline}). 
-It approximates the diversity of the dataset because distances between Task2Vec embeddings approximate the distance between the generative (task) distributions of the batches. 
-% To compute the diversity coefficient for a given dataset, we first randomly sample batches of text sequences from a given dataset, compute Task2Vec embeddings for each of these batches, and then finally compute the expected cosine distance between these embeddings to get the value of the diversity coefficient (see Figure~\ref{fig:div_pipeline}). 
-% As we detail below, Task2Vec embeddings act as effective ``fingerprints" for the information that a given parameter contains for generating a batch of text \citep{task2vec, curse_low_div}. 
-% Thus, by measuring the level of variation in randomly sampled embeddings, we develop an accurate and effective quantitative estimate of the diversity of data.
+Our aim is to formalize dataset variability and test its empirical association with held-out cross-entropy and downstream capability metrics.
+We estimate the diversity of a dataset through the Task2Vec diversity coefficient for natural language, which embeds uniformly sampled, disjoint batches of data using Task2Vec embeddings \citep{task2vec} and computes the expected pairwise distance between them (Figure~\ref{fig:div_pipeline}).
+It summarizes inter-batch structural variability because distances between Task2Vec Fisher embeddings reflect how differently the probe network relies on its parameters across batches.
 
 \subsection{Computing Task2Vec Embeddings For Text}
 \label{body:computing_task2vec}
-Task2Vec embeddings are defined as the diagonal of an (approximated) Fischer Information Matrix (FIM); the FIM is derived from the parameters of a fixed probe network---in the case of text data, a language model---whose final layer has been fine-tuned on the target data to embed \citep{task2vec}. 
-Since the FIM encodes information on which parameters of the probe network are most important in predicting the text sequence, the diagonal of the FIM encodes a compact and tractable representation of these parameters. 
-Thus, the Task2Vec embedding of text data represents which parameters of the probe network are most important in \textit{solving} the next token prediction task given by a text sequence. 
-We use a probe network with final layer fine-tuning on the target data in calculating the FIM as this is the only validated method (to our knowledge) for creating Task2Vec embeddings \citep{task2vec}. 
-Importantly, the probe network is fixed for all batches in order to make embeddings comparable between tasks \citep{task2vec}.
+Task2Vec embeddings are defined as the diagonal of a Monte Carlo Fisher Information Matrix (FIM) derived from a fixed probe network---in the case of text data, an autoregressive language model---whose final language modeling head has been adapted on the target batch \citep{task2vec}.
+Because the FIM quantifies the sensitivity of the model's predictive distribution to each weight, its diagonal serves as a compact fingerprint of which probe parameters govern next-token prediction on that batch.
+Importantly, the base probe network architecture and initial pretrained checkpoint are held fixed across all batches and datasets so that embeddings remain comparable \citep{task2vec}.
 
-Though Task2Vec embeddings are primarily used in visual and meta-learning tasks \citep{task2vec, curse_low_div, 9577374}, we adapt and repurpose this technique to the novel domain of natural language data. 
-In particular, we use GPT-2 \citep{gpt2} as our fixed probe network and fine-tune its final layer with a next-token prediction objective. 
-% We use a separate probe-network for each batch embedding we compute so that fine-tuning updates are \textit{not} shared between batches.
-
-Formally, we compute the FIM as:
+We adapt this framework from vision to natural language using pretrained GPT-2 \citep{gpt2} (124M parameters, 12 layers) as our primary probe network, and test modern probes in Section~\ref{sec:experiments}.
+Formally, for a batch $B$ of tokenized sequences, the Monte Carlo FIM is:
 \begin{equation*}
-\begin{aligned}
-    \hat F_B = 
-        % \mathbb E_{x} 
-            % \mathbb E_{t}
-                \mathbb E_{x, t, \hat x_t}
-                    % \nabla_w \log \hat p_w( \hat x_t \mid x_{t-1:1}) \nabla_w \log \hat p_w ( \hat x_t \mid x_{t-1:1})^\top
-                    % \nabla_w log \hat p_w( \hat x_t \mid x_{t-1:1}) \nabla_w log \hat p_w ( \hat x_t \mid x_{t-1:1})^\top
-                    % \nabla_w \log \hat p_w( \hat x_t \mid x_{t-1:1}) \nabla_w \log \hat p_w ( \hat x_t \mid x_{t-1:1})^\top
-                    \nabla_w \log \hat p_w( \hat x_t | x_{t-1:1}) \nabla_w \log \hat p_w ( \hat x_t | x_{t-1:1})^\top
-\end{aligned}
+    \hat{F}_B = \mathbb{E}_{x \sim B,\; t,\; \hat{x}_t \sim p_w(\cdot \mid x_{<t})} \left[ \nabla_w \log p_w(\hat{x}_t \mid x_{<t}) \nabla_w \log p_w(\hat{x}_t \mid x_{<t})^\top \right],
 \end{equation*}
-The Task2Vec embedding $\vec{f}_B$ is the diagonal of the computed FIM, i.e. $\vec{f}_B = Diag(\hat{F}_B)$, where $B$ represents a batch of text sequences, $x$ is a text sequence sampled from $B$, $\hat{x}_t$ is the next token sampled from the fine-tuned probe network $f_w$ (with weights $w$) conditioned on the ground truth prefix $x_{t-1:1}$, and $t$ is a position index in the sequence (averaged over all positions).
+where $w$ denotes the parameters of the adapted probe network, $x_{<t}$ is the ground-truth token prefix, and $\hat{x}_t$ is sampled from the model's own predictive distribution $p_w(\cdot \mid x_{<t})$ rather than the ground-truth label---computing the true Monte Carlo Fisher rather than the empirical Fisher \citep{kunstner2019fisher}.
+For each module weight tensor $W$ outside the output head, we average the squared gradient accumulator over input/spatial dimensions per output filter to obtain the filterwise diagonal vector $\vec{f}_B = \mathrm{Diag}(\hat{F}_B)$.
 
-\paragraph{Precise fine-tuning protocol.}
-For each batch $B$, we fine-tune \textit{only} the language modeling head of the probe network (GPT-2) for 5 epochs using AdamW (learning rate $5 \times 10^{-5}$, weight decay $10^{-4}$).
-The probe network weights are \textit{not reset} between batches---the same pretrained GPT-2 backbone is used throughout, with only the head re-initialized per batch.
-After fine-tuning, we compute the FIM diagonal via Monte Carlo sampling of targets from the model's own distribution (not from the ground truth), following \citet{task2vec}.
+\paragraph{Exact head-adaptation and Fisher protocol.}
+For each batch $B$, we take an independent \texttt{deepcopy} of the fixed pretrained probe checkpoint so optimization updates never leak across batches.
+Starting from the pretrained weights (where GPT-2 ties \texttt{lm\_head.weight} and token embeddings \texttt{wte.weight}), we fine-tune \textit{only} the language modeling head parameters for $5$ epochs with AdamW (learning rate $5 \times 10^{-5}$, $\epsilon = 10^{-8}$, weight decay $10^{-4}$, micro-batch size $8$, cross-entropy ignoring padding tokens) in training mode.
+We then run $1$ epoch of full-model Monte Carlo Fisher accumulation (micro-batch size $8$, tokenwise multinomial target sampling) and extract filterwise means across all weight matrices excluding the output head.
+This exact protocol (pretrained tied head initialization, $5$ head epochs, excluding the output head during extraction) is used throughout all experiments in this paper.
+Note on Monte Carlo Fisher target indexing: for strict backward compatibility with our legacy Table~\ref{tab:div} evaluation code, all GPT-2, Pythia-160M, and Qwen2.5-0.5B tables in this manuscript use the codebase's historical \texttt{get\_lm\_loss(logits, target)} alignment (which pairs position-$t$ logits with Monte Carlo target $t+1$); the released repository now defaults to exact aligned and padding-masked positions (\texttt{legacy\_shift\_mc\_targets=False}).
+
+\paragraph{Normalized-Fisher cosine distance.}
+Following \citet{task2vec}, pairwise distance between two Task2Vec vectors $h_i = \vec{f}_{B_i}$ and $h_j = \vec{f}_{B_j}$ is computed after symmetric pair normalization:
+\begin{equation*}
+    d(h_i, h_j) = d_{\mathrm{cos}}\!\left(\frac{h_i}{h_i + h_j + \epsilon},\; \frac{h_j}{h_i + h_j + \epsilon}\right), \qquad d_{\mathrm{cos}}(u, v) = 1 - \frac{\langle u, v \rangle}{\|u\|_2 \|v\|_2},
+\end{equation*}
+with $\epsilon = 10^{-8}$.
+Normalizing each coordinate by $h_i + h_j + \epsilon$ down-weights globally large curvature coordinates and emphasizes relative parameter-importance differences across batches.
 
 \begin{algorithm}[h]
-\caption{Computing the Diversity Coefficient}\label{alg:div_coeff}
+\caption{Computing the Diversity Coefficient with Disjoint Batches and U-Statistic CIs}\label{alg:div_coeff}
 \begin{algorithmic}[1]
-\REQUIRE Dataset $D$, probe network $f_w$ (GPT-2), number of batches $N$, batch size $|B|$
-\ENSURE Diversity coefficient $\hat{div}(D)$
-\STATE Initialize probe network $f_w$ with pretrained weights
+\REQUIRE Dataset $D$, pretrained probe $f_{w_0}$, number of disjoint batches $N$, batch size $|B|$
+\ENSURE Diversity coefficient $\widehat{\mathrm{div}}(D)$ and batch-level 95\% confidence interval
+\STATE Uniformly shuffle $D$ once and partition into $N$ disjoint batches $B_1, \dots, B_N$ of size $|B|$
 \FOR{$i = 1$ to $N$}
-\STATE Sample batch $B_i \sim D$ of size $|B|$
-\STATE Re-initialize language modeling head of $f_w$
-\STATE Fine-tune head on $B_i$ for 5 epochs (AdamW, lr=$5 \times 10^{-5}$)
-\STATE Compute FIM diagonal: $\vec{f}_{B_i} \leftarrow \text{Diag}(\hat{F}_{B_i})$
+\STATE Clone pretrained probe: $f_w \leftarrow \mathrm{deepcopy}(f_{w_0})$
+\STATE Fine-tune LM head parameters only on $B_i$ for $5$ epochs (AdamW, lr $= 5 \times 10^{-5}$, micro-batch $8$)
+\STATE Accumulate $1$-epoch Monte Carlo FIM diagonal sampling $\hat{x}_t \sim p_w(\cdot \mid x_{<t})$
+\STATE Extract filterwise embedding $\vec{f}_{B_i} \leftarrow \mathrm{Diag}(\hat{F}_{B_i})$ (excluding LM output head)
 \ENDFOR
-\STATE Compute pairwise cosine distances: $d_{ij} = d(\vec{f}_{B_i}, \vec{f}_{B_j})$ for all $i < j$
-\STATE $\hat{div}(D) \leftarrow \frac{2}{N(N-1)} \sum_{i<j} d_{ij}$
-\STATE \textbf{return} $\hat{div}(D)$
+\STATE Compute symmetric normalized-Fisher cosine distances $D_{ij} = d(\vec{f}_{B_i}, \vec{f}_{B_j})$ for $1 \le i < j \le N$
+\STATE $\widehat{\mathrm{div}}(D) \leftarrow \frac{2}{N(N-1)} \sum_{1 \le i < j \le N} D_{ij}$
+\STATE Compute batch-level jackknife and bootstrap 95\% CIs over the $N$ batches
+\STATE \textbf{return} $\widehat{\mathrm{div}}(D)$, $\mathrm{CI}_{0.95}$
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Computing the Diversity Coefficient for Natural Language Text}
+\subsection{Sampling Protocol, Batch-Level Uncertainty, and Cross Diversity}
 \label{body:div_coeff_natural_lang}
-The \textit{diversity coefficient} is the expected pairwise cosine distance $d$ between Task2Vec embeddings of batches of text $B_1, B_2$ sampled from a natural language dataset $D$:
+The \textit{diversity coefficient} estimates the expected pairwise distance between Task2Vec embeddings of independent text batches drawn from $D$:
 \begin{equation*}
-\begin{aligned}
-    \hat{div}(D) =
-    \mathbb{E}_{B_1, B_2 \sim D} 
-     % \left[ 
-     d( \vec{f}_{B_1}, \vec{f}_{B_2} )
-     % \right]
-\end{aligned}
+    \widehat{\mathrm{div}}(D) = \frac{2}{N(N-1)} \sum_{1 \le i < j \le N} d(\vec{f}_{B_i}, \vec{f}_{B_j}) \approx \mathbb{E}_{B_1, B_2 \stackrel{\mathrm{i.i.d.}}{\sim} D}\left[ d(\vec{f}_{B_1}, \vec{f}_{B_2}) \right].
 \end{equation*}
-By measuring the distance between Task2Vec embeddings of sampled text batches, the diversity coefficient captures the average intrinsic variability of the sampled batches, serving as an efficient estimate for the diversity of information contained in the dataset. 
-It is an effective ``soft" count of the number of distinct batches. 
 
-A useful variation on the concept of the diversity coefficient is the \textit{cross diversity coefficient}, which calculates the informational variation i.e. diversity \textit{between} \textit{separate} datasets. 
-Following the framework of the diversity coefficient, the cross diversity coefficient is the expected pairwise cosine distance $d$ between Task2Vec embeddings of batches of text $B_1$ sampled from a natural language dataset $D_1$ and batches of text $B_2$ sampled from a separate dataset $D_2$:
+\paragraph{Mandatory uniform-shuffle disjoint batching.}
+The diversity coefficient is a property of both the underlying corpus and how documents are partitioned into batches.
+To measure corpus variability without artificial intra-batch homogeneity, $D$ must be uniformly shuffled once prior to slicing $N$ non-overlapping batches $B_1, \dots, B_N$.
+(We discovered during code auditing that repeatedly calling \texttt{dataset.shuffle(seed=seed).take(B)} inside the batch loop with a constant seed returned the identical batch on every step and collapsed corpus scores to $\approx 0.129$; fixing this bug restores disjoint sampling.)
+Section~\ref{sec:experiments} quantifies how non-uniform grouping (by source domain, length, or semantic cluster) alters the measured coefficient even on identical underlying documents.
+
+\paragraph{Valid batch-level U-statistic confidence intervals.}
+Because all $\binom{N}{2}$ off-diagonal entries $D_{ij}$ share the $N$ underlying batch embeddings $\{B_1, \dots, B_N\}$, treating $\binom{N}{2}$ pairs as i.i.d.\ observations severely underestimates sampling uncertainty (yielding artificially narrow intervals of $\sim 10^{-5}$ in legacy tables).
+Since $\widehat{\mathrm{div}}(D)$ is a degree-2 symmetric U-statistic of the $N$ independent batches, valid inference resamples at the \textit{batch} level.
+We compute leave-one-batch-out jackknife standard errors from $\hat{\mu}_{(-i)} = \frac{1}{(N-1)(N-2)} \sum_{a \neq b,\, a,b \neq i} D_{ab}$ with $\mathrm{SE}_{\mathrm{jack}} = \sqrt{\frac{N-1}{N}\sum_{i=1}^N (\hat{\mu}_{(-i)} - \bar{\mu}_{(\cdot)})^2}$ and $t_{N-1}$ 95\% confidence intervals, together with unbiased batch-level bootstrap percentiles resampling $N$ batch indices with replacement and averaging strictly over distinct resampled indices.
+Similarly, for two corpora $D_A, D_B$, we test $\widehat{\mathrm{div}}(D_A) - \widehat{\mathrm{div}}(D_B)$ using two-sample batch-level bootstrap CIs and jackknife Wald $p$-values.
+
+\paragraph{Cross diversity coefficient.}
+The \textit{cross diversity coefficient} quantifies variability \textit{between} two separate datasets $D_1$ and $D_2$ by drawing disjoint batches $B_1 \sim D_1$ and $B_2 \sim D_2$:
 \begin{equation*}
-\begin{aligned}
-    \hat{cdiv}(D_1, D_2) =
-    \mathbb{E}_{B_1 \sim D_1, B_2 \sim D_2} 
-     % \left[ 
-     d( \vec{f}_{B_1}, \vec{f}_{B_2} )
-     % \right]
-\end{aligned}
+    \widehat{\mathrm{cdiv}}(D_1, D_2) = \mathbb{E}_{B_1 \sim D_1,\; B_2 \sim D_2}\left[ d(\vec{f}_{B_1}, \vec{f}_{B_2}) \right].
 \end{equation*}
-We introduce these two definitions (diversity and cross diversity) to show our results hold with respect to two intuitive and logical ways to define data diversity (details in Appendix~\ref{appendix:cross_div_justification}).
-In addition, the \textit{cross diversity} coefficient also measures the similarity/alignment or difference \textit{between} datasets (using Task2Vec representations of data).
-% such as when deciding which subcorpora to include in a large, diverse natural language corpus \citep{thepile}.
+Details and properties are given in Appendix~\ref{appendix:cross_div_justification}.
 
 % \section{Methods}\label{methods}
 % \subsection{Task2Vec Embeddings for Sequence Data} 
@@ -170,19 +158,18 @@ In addition, the \textit{cross diversity} coefficient also measures the similari
 %%%%%%%%%%%%%%
 \begin{table*}[t]
 % 4.23 for Pile-CC
-\caption{\textbf{Diversity coefficients of LLM pre-training datasets are 2.7-4.76 times higher than the conceptual lower bound and more than half that of the upper bound.}
-\textbf{Cross diversity coefficients of LLM pre-training datasets are 3-5 times higher than the conceptual lower bound and more than half that of the upper bound.
-Overall, any strategy of concatenating datasets increases the cross diversity coefficient}.
-For the diversity coefficient, batches of text sequences were sampled from a mixed (i.e. interleaved) pool of sequences from all sub-datasets. Thus, sequences from both sub-datasets are present in the same batch at a rate dictated by the data mixture.
-Mix1 stands for a data mixture with ratio 3:1 (i.e., 0.75 to 0.25) for the corresponding combined data sets.
-Mix2 stands for a data mixture according to LLaMA v1 (i.e., 0.77, 0.23) for the corresponding combined data sets (see Appendix~\ref{appendix:mixdetails} for details).
-Note, cross diversity does \textit{not} mix datasets when computing the corresponding coefficient. Instead, we sample batches entirely from one of the sub-datasets; the distance between batches is then used to compute the cross diversity (see Appendix~\ref{appendix:cross_div_justification} for explanation).
-}
+\caption{\textbf{Legacy 200-batch GPT-2 diversity coefficients of LLM pre-training datasets lie above specialized technical corpora (NIH ExPorter, USPTO, PubMed) and below the uniform-token conceptual upper bound ($\mathrm{UB}$), while cross-diversity concatenations consistently exceed their components.} Values and $\pm$ intervals in this historical table report legacy pair-level error margins from our initial 200-batch run (before our batch-sampling and jackknife-CI overhaul); see Table~\ref{tab:matched_modern_baselines} in Section~\ref{sec:matched_modern_baselines} for disjoint-batch re-evaluations with valid batch-level $95\%$ jackknife confidence intervals and our lower-bound diagnostic.
+For the diversity coefficient, batches of text sequences were sampled from a mixed (i.e. interleaved) pool of sequences from all sub-datasets.
+Thus, sequences from both sub-datasets are present in the same batch at a rate dictated by the data mixture.
+Mix1 stands for a data mixture with ratio 3:1 (i.e., 0.75 to 0.25) for C4 and WikiText-103.
+Mix2 stands for a five-dataset mixture using the LLaMA v1 source proportions scaled to five sub-datasets of The Pile (see Appendix~\ref{appendix:concat_datasets} for details).
+Note, cross diversity does \textit{not} mix datasets when computing the corresponding coefficient.
+Instead, we sample batches entirely from one of the sub-datasets; the distance between batches is then used to compute the cross diversity (see Appendix~\ref{appendix:cross_div_justification} for explanation). }
 \vskip 0.15in
 \begin{center}
 \begin{small}
 \begin{sc}
-\begin{tabular}{lccccr}
+\begin{tabular}{lcc}
 \toprule
 Dataset & Diversity Coeff. & Cross Diversity Coeff. \\
 \midrule
@@ -220,25 +207,14 @@ Upper Bound (UB) & $\textbf{0.4037} \pm 1.932\textrm{e-}5$ & (same as left)\\
 
 \subsection{Backbone Used to compute the Diversity Coefficient}
 To compute Task2Vec embeddings, we use GPT-2 \citep{gpt2} pre-trained on the English language as the probe network $f_w$.
-Following Task2Vec \citep{task2vec}, we fine-tune only the final layer (a language modeling head) on each batch since it's the only tested method for computing Task2Vec embeddings \citep{task2vec, curse_low_div, miranda2023pretraining}, e.g. it's not known if the intuitive properties observed in \citep{task2vec} hold without fine-tuning the backbone.
+Following Task2Vec \citep{task2vec}, we fine-tune only the final layer (a language modeling head) on each batch since it's the only tested method for computing Task2Vec embeddings \citep{task2vec, diversity, miranda2023pretraining}, e.g. it's not known if the intuitive properties observed in \citep{task2vec} hold without fine-tuning the backbone.
 See Figure~\ref{fig:div_pipeline} for a visual of the diversity coefficient computation pipeline.
 
-\subsection{Recipe for Establishing if a Diversity Coefficient is High via the Conceptual Lower and Upper Bounds }\label{method_ub_lb}
-To establish if a diversity coefficient $\hat{\textrm{div}}(D)$ of a dataset $D$ is high (or low), we use two conceptually well-motivated reference values.
-We call them the lower and upper bounds of the diversity coefficient.
-% We explain the conceptually motivated lower and upper bounds of the diversity coefficient. 
-To understand the lower bound, consider a dataset constructed by sampling with most of the probability mass concentrated on some arbitrary token.
-This is a good candidate for a dataset with minimum diversity.
-To understand the upper bound, consider the other extreme: a dataset constructed by sampling any token uniformly at random given a fixed vocabulary (in our case, the GPT-2 tokenizer vocabulary) is a good candidate to create a dataset with maximum diversity.
-% The conceptually motivated lower and upper bounds of the diversity coefficient were measured on synthetic datasets constructed by sampling either from a subset of or the entirety of the GPT-2 BPE tokenizer vocabulary. 
-% Intuitively, a low or no diversity dataset would consist of sequences composed from only one token, plus the \texttt{<eos>} token.
-
-Therefore, we measure a conceptual lower bound on a dataset with a vocabulary size of $2$: \texttt{<eos>} token and a randomly selected non-special token from the GPT-2 tokenizer vocabulary. 
-The \texttt{<eos>} token was assigned a probability weight of $1/\{\text{GPT-2 vocab size}\}$. 
-The non-special token was assigned the remaining weight.
-Similarly, a high or maximum diversity dataset would consist of random sequences of all possible tokens, with no underlying order to semantics, formatting, etc.
-The upper bound of the diversity coefficient was therefore measured on a synthetic dataset with an equal probability of occurrence assigned to all tokens in the GPT-2 tokenizer vocabulary.
-This maximum-entropy dataset is a degenerate reference point rather than an ideal: it is maximally random but contains no linguistic structure to learn, which is also why Shannon token entropy itself is unsuitable as a training-data diversity metric (Appendix~\ref{appendix:entropy_not_diversity}).
+\subsection{Conceptual Reference Baselines (Minimum-Vocabulary and Uniform-Token Datasets)}\label{method_ub_lb}
+To calibrate the scale of $\widehat{\mathrm{div}}(D)$ against extreme synthetic distributions, we evaluate two conceptual reference baselines (rather than strict mathematical bounds).
+To construct a minimum-diversity reference (historically labeled LB), consider a dataset with vocabulary size $2$: the \texttt{<eos>} token (probability $1/|V|$) and a single non-special token from the tokenizer vocabulary (remaining mass $1 - 1/|V|$).
+To construct a maximum-entropy reference (historically labeled UB), consider sampling tokens independently and uniformly at random across the full vocabulary $V$ with no syntax, semantics, or sequence structure.
+As discussed in Appendix~\ref{appendix:entropy_not_diversity}, the uniform-token reference maximizes Shannon token entropy despite containing no learnable linguistic structure, making it an uninformative upper reference point rather than a target for data curation, while the constant-token reference induces near-zero Fisher curvature where dropout and Monte Carlo target noise can produce non-negligible normalized cosine distance.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
