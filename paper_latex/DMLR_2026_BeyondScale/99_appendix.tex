@@ -93,10 +93,10 @@ In particular, they say: ``these contamination definitions primarily revolve aro
 To make it more concrete, consider an example.
 Consider the sentences ``The great paper" and ``the fantastic paper".
 These would be binned to entirely different locations in a histogram, while the difference in the sentence is varying much more smoothly.
-Therefore, token based representation of data are brittle to simple paraphrasing and as our example shows result in overly ``harsh" metrics---similar to previous work that criticizes harsh metrics for LLM evaluation \citep{schaeffer2023emergent}.
+Therefore, token-based representations of data are brittle to simple paraphrasing and as our example shows result in overly ``harsh" metrics---similar to previous work that criticizes harsh metrics for LLM evaluation \citep{schaeffer2023emergent}.
 In addition, previous work has shown that importance weights of data like text are statistically intractable to estimate without sufficient additional structure \citep{dsir, Bengtsson_2008, GelmanMeng2004, SnyderEtAl2008}.
 For example, the histograms of different types of text end up being sparse, even with hashing e.g., consider 50k (GPT2), 30K (LLaMA2) or 10K (DSIR) feature vectors.
-We conjecture that if these representations were robust, the transformer architecture \citep{vaswani2017attention} wouldn't have emerged as the successful architecture that it is today (2024).
+We conjecture that if these representations were robust, the transformer architecture \citep{vaswani2017attention} would not have emerged as the successful architecture that it is today.
 % TODO: do token based experiments for semantics clustering.
 
 \subsection{Discussion on Model Agnostics Formalizations of Data Diversity}\label{kolmogorov_fisher_relation}
@@ -108,14 +108,14 @@ This connection arises because the loss function incorporates a complexity term 
 Therefore, Fisher information provides a computable way to relate the geometry of the loss landscape to notions of task complexity linked to Kolmogorov complexity.
 % However, explicit relationships quantifying how distances based on Fisher information matrices correlate with true Kolmogorov complexity are not provided.
 Therefore, Task2Vec (via FIM) was derived with Kolmogorov Complexity in mind.
-In Summary, the relationship between Fisher Information Matrix (FIM) and Kolmogorov Complexity, as discussed in Achille's works \citep{task2vec, AchilleMbengSoatto2018, achille2019dynamics, AchillePaoliniMbengSoatto2021}, suggests that FIM can serve as an upper bound for Kolmogorov Complexity in the context of learning tasks.
+In summary, the relationship between Fisher Information Matrix (FIM) and Kolmogorov Complexity, as discussed in Achille's works \citep{task2vec, AchilleMbengSoatto2018, achille2019dynamics, AchillePaoliniMbengSoatto2021}, suggests that FIM can serve as an upper bound for Kolmogorov Complexity in the context of learning tasks.
 Specifically, the FIM captures the sensitivity of the learning model to its parameters, reflecting the amount of information about the data that the model encodes.
 This sensitivity can indirectly bound the Kolmogorov Complexity by quantifying the model's complexity and its capacity to learn from data, thus offering a bridge between empirical measures of complexity (FIM) and theoretical ones (Kolmogorov Complexity).
 However, explicit relationships quantifying how distances based on Fisher information matrices correlate with true Kolmogorov complexity are not provided.
 
 \textbf{Remarks on approximations to Kolmogorov: } The central way we control for our results to be model agnostic in practice is by fixing the model.
 This means that the data is the only thing being varied, and the features being used for any diversity of computations are consistent.
-Since Kolmogorov Complexity is uncomputable, we conjecture this is approximately optimal---given that it's essential in practice to have a way to represent the data.
+Since Kolmogorov Complexity is uncomputable, we conjecture this is approximately optimal---given that it is essential in practice to have a way to represent the data.
 
 \subsection{Why Shannon Token Entropy is Unsuitable as a Measure of Training-Data Diversity}
 \label{appendix:entropy_not_diversity}
@@ -123,12 +123,12 @@ A natural question is whether the Shannon entropy $H(p) = -\sum_{x \in V} p(x) \
 We argue it does not, for three reasons.
 
 \textbf{Uniform i.i.d.\ noise maximizes token entropy.} Over a fixed vocabulary $V$, $H$ is uniquely maximized by a uniform marginal token distribution.
-Sampling tokens i.i.d.\ uniformly at random produces this marginal and is precisely the synthetic dataset we use as the \emph{conceptual upper bound} in Section~\ref{method_ub_lb}.
+Sampling tokens i.i.d.\ uniformly at random produces this marginal and is precisely the synthetic dataset we use as the \emph{conceptual upper reference point} in Section~\ref{method_ub_lb}.
 It contains no syntax, semantics, or latent concepts, so a language model can learn only the uniform token distribution.
 A diversity metric intended to inform data \emph{quality} judgments must therefore not assign its maximal value to data that is worthless for pre-training.
 Entropy conflates diversity with randomness; the useful notion for data curation is variety of \emph{learnable structure}.
 Epiplexity \citep{finzi2026epiplexity} makes a closely related split for a compute-bounded observer, assigning learnable structure to the model code and unpredictable content to time-bounded entropy; Section~\ref{related_work_cont} compares that measure with the diversity coefficient.
-The diversity coefficient makes this distinction operational: the maximum-entropy dataset serves only as a reference bound (approximately 0.4), and all real, structured corpora we measure fall strictly below it while still ordering sensibly among themselves (Table~\ref{tab:div}).
+The diversity coefficient makes this distinction operational: the maximum-entropy dataset serves only as a conceptual upper reference point (approximately 0.4), and all real, structured corpora we measure fall strictly below it while still ordering sensibly among themselves (Table~\ref{tab:div}).
 
 \textbf{Token entropy is blind to sequence structure.} Token-level $H$ is a functional of the marginal unigram frequency histogram alone, and is therefore invariant to arbitrary permutations of tokens within and across sequences.
 Randomly shuffling every token of C4 destroys its sequence-level syntax and semantics yet leaves its token entropy exactly unchanged.
@@ -234,7 +234,7 @@ The finalized dataset comprises 38 GiB. % from 8,013,769 documents.
 \section{Further Justification and Explanation of Cross Diversity}
 \label{appendix:cross_div_justification}
 
-We include the notion of the cross diversity coefficient as it also leverages the ability of distance between Task2Vec embeddings to capture important properties of the data, and allows one to more clearly assess similarity/diversity \textit{between} datasets (hence the term \textit{cross} diversity), as opposed to similarity/diversity \textit{within} datasets (the focus of the ``normal" diversity coefficient).
+We include the notion of the cross diversity coefficient as it also uses the ability of distance between Task2Vec embeddings to capture important properties of the data, and allows one to more clearly assess similarity/diversity \textit{between} datasets (hence the term \textit{cross} diversity), as opposed to similarity/diversity \textit{within} datasets (the focus of the ``normal" diversity coefficient).
 Thus, when information on clearly defined sub-datasets is available, one can use cross-diversity to more specifically determine the diversity of the concatenation of the given datasets (to form the total/overall dataset).
 Thus, the cross diversity coefficient provides us the opportunity to more robustly characterize methods of defining data diversity by offering a different perspective on combined datasets from the diversity coefficient.
 Note that in the case $D_1 = D_2$, i.e. one is calculating the cross diversity of a single dataset (with itself), cross diversity becomes equivalent to diversity.
@@ -348,8 +348,38 @@ Table~\ref{tab:div_vs_ppl} and Tables~\ref{tab:div_vs_ce_val}--\ref{tab:div_vs_c
 % \end{table*}
 
 \subsection{Full Held-Out Cross-Entropy and Perplexity Across All 15 Configurations}
-Tables~\ref{tab:div_vs_ce_val} and \ref{tab:div_vs_ce_val_cont} report held-out cross-entropy and perplexity across all 15 model-size and token-budget configurations plotted in Figure~\ref{fig:div_vs_val_ce} (7 LLaMA-2 7B configurations and 8 GPT-2 configurations totaling 45 evaluated table rows, from which 27 checkpoints were publicly released and 25 retained after excluding two duplicate mixture artifacts; GPT-2 810M 2B USPTO was not uploaded).
+Tables~\ref{tab:div_vs_ce_val} and \ref{tab:div_vs_ce_val_cont} report held-out cross-entropy and perplexity across all 15 model-size and token-budget configurations plotted in Figure~\ref{fig:div_vs_val_ce}, with the complete run and checkpoint accounting summarized in Table~\ref{tab:run_census} (7 LLaMA-2 7B configurations and 8 GPT-2 configurations totaling 45 evaluated table rows, from which 27 checkpoints were publicly released and 25 retained after excluding two duplicate mixture artifacts; GPT-2 810M 2B USPTO was not uploaded).
 All token budgets were held fixed within each configuration.
+
+\begin{table*}[h]
+\centering
+\caption{\textbf{Complete census accounting for all 45 evaluated pre-training table rows, 27 released checkpoints, 2 excluded duplicate mixture artifacts, and 25 retained authentic checkpoints.} Counts reconcile Tables~\ref{tab:div_vs_ce_val}--\ref{tab:div_vs_ce_val_cont} (cross-entropy evaluation), Table~\ref{tab:mmlu_slices} (GPT-2 checkpoint integrity and MMLU domain slices), and Table~\ref{tab:downstream_benchmarks} (downstream benchmarks).}
+\label{tab:run_census}
+\vskip 0.08in
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{small}
+\begin{tabular}{lcccccl}
+\toprule
+Model / Token Budget & Triplets & Eval.\ CE Rows & Released Ckpts & Excl.\ Dups & Retained Authentic & Notes \\
+\midrule
+GPT-2 51M (328M) & 1 & 3 & 0 & 0 & 0 & Not uploaded \\
+GPT-2 51M (557M) & 1 & 3 & 3 & 0 & 3 & Complete triplet \\
+GPT-2 51M (1.31B) & 1 & 3 & 3 & 0 & 3 & Complete triplet \\
+GPT-2 117M (2.2B) & 1 & 3 & 3 & 0 & 3 & Complete triplet \\
+GPT-2 204M (1.31B) & 1 & 3 & 3 & 1 & 2 & Mix dup.\ of 204M USPTO \\
+GPT-2 345M (2.2B) & 1 & 3 & 3 & 0 & 3 & Complete triplet \\
+GPT-2 810M (2B) & 1 & 3 & 2 & 1 & 1 & USPTO unuploaded; Mix dup.\ of 117M USPTO \\
+GPT-2 1.5B (180M) & 1 & 3 & 3 & 0 & 3 & Complete triplet \\
+\midrule
+GPT-2 Subtotal & 8 & 24 & 20 & 2 & 18 & 5 complete authentic triplets; all 20 audited in Table~\ref{tab:mmlu_slices} \\
+LLaMA-2 7B (Runs 1--7; 6.36M / 25.4M) & 7 & 21 & 7 & 0 & 7 & 1 USPTO, 2 PubMed, 4 Mix uploaded; 14 not uploaded \\
+\midrule
+Total & 15 & 45 & 27 & 2 & 25 & 45 CE rows (Tables~\ref{tab:div_vs_ce_val}--\ref{tab:div_vs_ce_val_cont}); 25 authentic (Table~\ref{tab:downstream_benchmarks}) \\
+\bottomrule
+\end{tabular}
+\end{small}%
+}
+\end{table*}
 
 \begin{table*}[h]
 \caption{\textbf{Held-out validation cross-entropy and perplexity across all seven LLaMA-2 7B configurations (runs 1--7).} We report validation cross-entropy (unparenthesized) and perplexity $\exp(\mathrm{CE})$ (in parentheses; values reflect higher-precision CEs prior to two-decimal rounding, differing by $< 1\%$ from $\exp(\text{printed CE})$) on OpenWebText2 (diversity $0.222$) and C4 (diversity $0.237$).
@@ -577,7 +607,7 @@ Applying the same pre-registered per-family analysis to the diversity contrast (
 
 At these model scales and token budgets, the cross-entropy association with pre-training data diversity is therefore detectable in corpus-level cross-entropy but not in question-level benchmark metrics, discrete or continuous.
 FineWeb \citep{penedo2024fineweb} and DataComp-LM \citep{li2024datacomp} likewise select benchmark subsets designed to provide reliable signal in small-scale data-ablation experiments.
-Our main diversity$\to$performance evidence therefore rests on the cross-entropy results in Figure~\ref{fig:div_vs_val_ce}; the four accuracy benchmarks reported here provide no supporting evidence.
+Our main diversity--cross-entropy evidence therefore rests on the cross-entropy results in Figure~\ref{fig:div_vs_val_ce}; the four accuracy benchmarks reported here provide no supporting evidence.
 Testing whether larger training budgets or early-signal benchmark subsets reveal an accuracy relationship remains future work.
 
 \section{Using the Diversity Coefficient in Practice: Setting Batch Size and Network Parameters}
@@ -634,8 +664,8 @@ This setting is shown in Figure~\ref{fig:batchsize_network_experiments} (right).
     \item Trends in diversity coefficient overestimation vs. underestimation for different probe network configurations are consistent across C4 and WikiText-103.
 \end{itemize}
 Based on these findings, we recommend using a batch size of 512 sequences for faster computations and fewer out of memory issues and pre-trained fine-tuned network.
-Since the other setting's diversity difference is large from the ground truth \citep{task2vec}, we can't recommend it.
-If the intuitive properties reproduce for the other two options, we'd recommend it, but this is left for future work.
+Since the other setting's diversity difference is large from the ground truth \citep{task2vec}, we cannot recommend it.
+If the intuitive properties reproduce for the other two options, we would recommend it, but this is left for future work.
 % Based on these findings, we recommend using a batch size of 512 sequences for faster computations and fewer out of memory issues. 
 % We conjecture that our proposed diversity coefficient can be computed more efficiently using random and non fine-tuned networks, as eliminating pre-training and fine-tuning saves computational costs. 
 % While the absolute diversity coefficient values differ compared to values computed using a pre-trained and fine-tuned network, this is not a serious issue as long as the same network configuration is used consistently  (see Section~\ref{appendix:discussion_cont}).
@@ -823,18 +853,16 @@ These trends were noted in Section \ref{body:ginc}.
 % 		- but we hypothesize that CLIP/aligned embeddings are enough. Coming up with a L/U bound for vision can be useful to further validate/test/examine our currently proposed methods
 % - To really clarify why FIM is better than activations we provide this intuitive explanation. FIM gives a weight/feature of which parameter of the generative distribution matters (e.g. the first coordinate of Task2Vec corresponds to how artsy the text sequence is,). This is a feature of a task or dataset itself. Therefore, FIM exactly approximate the (task) data generative distribution we are trying to embed. Therefore, it results in superior representations for datasets compared to activations since it directly approximates the data (or task) generative distribution. 
 
-Our paper introduces a metric that leverages tunable parameters, such as the number of batches, batch size, probe network configuration (pre-trained vs. random, fine-tuned vs. not) and depth.
-While these elements influence the diversity coefficient's absolute value and necessitate the recalibration of lower and upper bounds (see Appendices \ref{appendix:parameter_selection} and \ref{body:div_parameters}), a consistent choice of hyperparameters can mitigate these effects.
+Our paper introduces a metric that uses tunable parameters, such as the number of batches, batch size, probe network configuration (pre-trained vs. random, fine-tuned vs. not) and depth.
+While these elements influence the diversity coefficient's absolute value and necessitate recalibrating the conceptual reference points (see Appendices \ref{appendix:parameter_selection} and \ref{body:div_parameters}), a consistent choice of hyperparameters can mitigate these effects.
 
 Intriguingly, our proposed diversity may not always correlate with model performance, as high diversity could simply be due to uniform noise.
 Nevertheless, we conjecture that higher diversity, in the context of a sufficiently large model, often coincides with broader coverage and stronger general capabilities.
-Furthermore, our diversity metric is intentionally designed to be broadly applicable, albeit without isolating causal factors, making it well suited for controlled ablation studies.
 
-Despite our diversity metric's broader applicability, it does not isolate causal factors on its own.
-This trade-off is deliberate to preserve wide applicability---since latent generative causes are rarely observed directly in natural text---and can be complemented with targeted ablation studies as in our GINC experiments.
+Our diversity metric is intentionally designed to preserve broad applicability, so it does not isolate causal factors on its own---a deliberate trade-off since latent generative causes are rarely observed directly in natural text, and one we complement with targeted ablation studies such as our GINC experiments.
 
-Currently, our proposed bounds are specific to sequence data with a symbolic vocabulary, limiting their applicability across different modalities.
-To overcome this limitation, we suggest using a multimodal embedding method for embedding diversity coefficients and lower/upper bounds across tasks.
+Currently, our proposed conceptual reference points are specific to sequence data with a symbolic vocabulary, limiting their applicability across different modalities.
+To overcome this limitation, we suggest using a multimodal embedding method for embedding diversity coefficients and conceptual reference points across tasks.
 
 To really clarify why FIM is informative relative to raw activations, we provide this intuitive explanation.
 FIM captures the sensitivity of the predictive distribution to each parameter of the generative model, e.g., weighting features relevant to stylistic or syntactic structure in a sequence.
@@ -871,7 +899,7 @@ In short, FIM-based representations are motivated by information theory (e.g. FI
 Data has taken a central role in the success of modern machine learning methods, like GPT4 \citep{gpt4}, CLIP \citep{clip}, and PaLM 2 \citep{google2023palm2}, with special relevance for architectures with few inductive biases, like the popular Transformer \citep{vaswani2017attention}.
 Therefore, it is paramount to understand the pretraining data we use, beyond scale alone.
 We conclude the diversity coefficient is a trustworthy metric, and conjecture the diversity coefficient can be used to build quality, diverse datasets for LLMs.
-We hope our contributions inspire more effective data collection and curation in machine learning that goes beyond scale alone to improve performance.
+We hope our contributions inspire more effective data collection and curation in machine learning that goes beyond scale alone for general-purpose language modeling.
 
 
 % % let's address reviewers suggestions:
@@ -901,7 +929,7 @@ We hope our contributions inspire more effective data collection and curation in
 \textbf{Implications:}
 \begin{itemize}
     \item Measuring inter-batch structural variability gives data curators an interpretable quantitative complement to corpus size and quality filtering \citep{mironov2025axioms, su2026embdiv}.
-    \item Combining heterogeneous sources consistently increases cross-diversity and held-out web cross-entropy in our controlled pre-training experiments, though translating diversity gains to question-level benchmark accuracy likely requires larger parameter and token scales than tested here.
+    \item Combining heterogeneous sources consistently increases cross-diversity and is generally associated with lower held-out web cross-entropy in our controlled pre-training experiments, though translating diversity gains to question-level benchmark accuracy likely requires larger parameter and token scales than tested here.
 \end{itemize}
 
 

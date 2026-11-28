@@ -158,7 +158,7 @@ Details and properties are given in Appendix~\ref{appendix:cross_div_justificati
 %%%%%%%%%%%%%%
 \begin{table*}[t]
 % 4.23 for Pile-CC
-\caption{\textbf{Legacy 200-batch GPT-2 diversity coefficients of LLM pre-training datasets lie above specialized technical corpora (NIH ExPorter, USPTO, PubMed) and below the uniform-token conceptual upper bound ($\mathrm{UB}$), while cross-diversity concatenations consistently exceed their components.} Values and $\pm$ intervals in this historical table report legacy pair-level error margins from our initial 200-batch run (before our batch-sampling and jackknife-CI overhaul); see Table~\ref{tab:matched_modern_baselines} in Section~\ref{sec:matched_modern_baselines} for disjoint-batch re-evaluations with valid batch-level $95\%$ jackknife confidence intervals and our lower-bound diagnostic.
+\caption{\textbf{Legacy 200-batch GPT-2 diversity coefficients of LLM pre-training datasets lie above specialized technical corpora (NIH ExPorter, USPTO, PubMed) and below the uniform-token conceptual upper reference point ($\mathrm{UB}$), while cross-diversity concatenations consistently exceed their components.} Values and $\pm$ intervals in this historical table report legacy pair-level error margins from our initial 200-batch run (before our batch-sampling and jackknife-CI overhaul); see Table~\ref{tab:matched_modern_baselines} in Section~\ref{sec:matched_modern_baselines} for disjoint-batch re-evaluations with valid batch-level $95\%$ jackknife confidence intervals and our minimum-vocabulary reference diagnostic.
 For the diversity coefficient, batches of text sequences were sampled from a mixed (i.e. interleaved) pool of sequences from all sub-datasets.
 Thus, sequences from both sub-datasets are present in the same batch at a rate dictated by the data mixture.
 Mix1 stands for a data mixture with ratio 3:1 (i.e., 0.75 to 0.25) for C4 and WikiText-103.
@@ -173,7 +173,7 @@ Instead, we sample batches entirely from one of the sub-datasets; the distance b
 \toprule
 Dataset & Diversity Coeff. & Cross Diversity Coeff. \\
 \midrule
-Lower Bound (LB) & $\textbf{0.0525}\pm 3.41\textrm{e-}4$ & (same as left) \\
+Min-Vocab Ref. (LB) & $\textbf{0.0525}\pm 3.41\textrm{e-}4$ & (same as left) \\
 
 NIH ExPorter & $0.15 \pm 3.218\textrm{e-}5$ & (same as left)\\
 USPTO & $0.1582 \pm 4.09\textrm{e-}5$ & (same as left) \\
@@ -193,7 +193,7 @@ C4 & $0.2374 \pm 2.785\textrm{e-}5$ & (same as left) \\
 The Pile & $0.2463 \pm 3.034\textrm{e-}5$ & (same as left) \\
 Pile-CC & $\textbf{0.2497} \pm 3.41\textrm{e-}5$ & (same as left) \\
 
-Upper Bound (UB) & $\textbf{0.4037} \pm 1.932\textrm{e-}5$ & (same as left)\\
+Uniform-Token Ref. (UB) & $\textbf{0.4037} \pm 1.932\textrm{e-}5$ & (same as left)\\
 \bottomrule
 \end{tabular}
 \label{tab:div}
@@ -207,7 +207,7 @@ Upper Bound (UB) & $\textbf{0.4037} \pm 1.932\textrm{e-}5$ & (same as left)\\
 
 \subsection{Backbone Used to compute the Diversity Coefficient}
 To compute Task2Vec embeddings, we use GPT-2 \citep{gpt2} pre-trained on the English language as the probe network $f_w$.
-Following Task2Vec \citep{task2vec}, we fine-tune only the final layer (a language modeling head) on each batch since it's the only tested method for computing Task2Vec embeddings \citep{task2vec, diversity, miranda2023pretraining}, e.g. it's not known if the intuitive properties observed in \citep{task2vec} hold without fine-tuning the backbone.
+Following Task2Vec \citep{task2vec}, we fine-tune only the final layer (a language modeling head) on each batch since it is the established method for computing Task2Vec embeddings \citep{task2vec, diversity, miranda2023pretraining}; for example, it is not known if the intuitive properties observed in \citet{task2vec} hold without fine-tuning the head.
 See Figure~\ref{fig:div_pipeline} for a visual of the diversity coefficient computation pipeline.
 
 \subsection{Conceptual Reference Baselines (Minimum-Vocabulary and Uniform-Token Datasets)}\label{method_ub_lb}
