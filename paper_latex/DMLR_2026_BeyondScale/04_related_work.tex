@@ -7,6 +7,10 @@ The Vendi Score \citep{friedman2022vendi} is a recently proposed metric defined 
 While elegant, it requires materializing an $N\times N$ kernel and eigendecomposing it, which limits scalability to web-scale corpora; we provide a detailed comparison in Appendix~\ref{related_work_cont}.
 Simpler baselines such as N-gram diversity (distinct-to-total N-gram ratio)~\citep{li2016diversity} and mean embedding cosine distance are computationally cheap but do not capture structural task-level diversity; we compare against these baselines empirically in Appendix~\ref{appendix:baseline_metrics}.
 
+\paragraph{Structural information.}
+Epiplexity \citep{finzi2026epiplexity} measures the structural information a compute-bounded observer can extract from a dataset---the model bits of a time-bounded two-part code---and separates that quantity from time-bounded entropy, the residual unpredictable content.
+Their estimates differ across data sources and track out-of-distribution behavior under changes of data order and data selection; we compare epiplexity with the diversity coefficient in Appendix~\ref{related_work_cont}.
+
 \paragraph{Data curation and selection for LLMs.}
 A growing body of work demonstrates the critical role of data quality and diversity in LLM pre-training.
 Deduplication has been shown to improve training efficiency: SemDeDup \citep{abbas2023semdedup, abbas2024effective} uses embedding-based semantic deduplication, while D$^4$ \citep{tirumala2023d4} provides large-scale deduplication analysis.
