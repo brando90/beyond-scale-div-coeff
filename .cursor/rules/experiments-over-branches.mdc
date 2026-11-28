@@ -1,0 +1,13 @@
+---
+description: Strongly prefer numbered experiments/ folders straight on main over Git branches in beyond-scale-div-coeff
+alwaysApply: true
+---
+
+# Experiment Folders Over Branches (`beyond-scale-div-coeff`)
+
+- **Strongly prefer numbered `experiments/` folders straight on `main` over Git branches or pull requests (PRs).** Do not create feature, experiment, or literature-review branches.
+- Place every new experiment, analysis, audit, or literature review in its own numbered folder on `main` named `experiments/<NN>_<slug>_start_<DDMonYYYY>/` (add `_end_<DDMonYYYY>` only on archiving; never reuse or overwrite an existing folder).
+- Keep scripts, configs, `results.md`, plots, and logs colocated inside that experiment folder so `main` stays clean and self-contained without branching.
+- Always `git fetch origin` (and `git pull --rebase origin main` if upstream moved), run verification checks (rebuilding both TMLR and DMLR PDFs in the same commit on any semantic `.tex` or `.bib` edit), and push verified work straight to `origin/main`.
+- If an external tool or cloud sandbox creates a branch, merge it into `main`, verify its tip is an ancestor of `origin/main`, and delete the merged branch so only `main` stays on `origin`.
+- See [`AGENTS.md`](../../AGENTS.md), [`CLAUDE.md`](../../CLAUDE.md), [`docs/agent-docs/INDEX.md`](../../docs/agent-docs/INDEX.md), and `~/agents-config/INDEX_RULES.md`.
