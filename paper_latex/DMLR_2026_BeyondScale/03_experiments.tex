@@ -174,13 +174,14 @@ We also evaluate domain-stratified MMLU validation slices directly below to test
 \subsection{Matched-Baseline Evaluation, Modern Pre-Training Corpora, and Lower-Bound Diagnostic} \label{sec:matched_modern_baselines}
 \textbf{Experiments:} To compare the Task2Vec diversity coefficient fairly against simpler baselines under identical sampling, we repaired a streaming batch-sampling bug in our evaluation pipeline (where resetting a constant shuffle seed inside the batch loop could repeat batches) and drew $N=20$ disjoint batches of $512$ sequences ($10{,}240$ documents per corpus, sequence length $128$, fixed seed $42$) across eleven real corpora spanning narrow technical text (\textsc{USPTO}, \textsc{PubMed Abstracts}, $50/50$ \textsc{USPTO+PubMed}), classic web/encyclopedic benchmarks (\textsc{WikiText-103}, \textsc{OpenWebText}, \textsc{C4}, \textsc{The Pile}), and modern LLM pre-training corpora (\textsc{SlimPajama-6B}, \textsc{FineWeb}, \textsc{FineWeb-Edu}, and \textsc{Dolma}/\textsc{Dolmino-Mix}).
 We also evaluate synthetic lower ($\mathrm{LB}$, $N=15$) and upper ($\mathrm{UB}$, $N=15$) conceptual reference bounds from Section~\ref{method_ub_lb}.
-For every corpus we compute batch-level jackknife $95\%$ confidence intervals ($t_{N-1}$ over $N$ batches, since pairwise distances form a degree-2 U-statistic whose naive pair SE understates variance), decompose cross-seed adaptation/Monte Carlo noise versus single-seed batch-sampling uncertainty across seeds $\{42, 43, 44\}$ ($N=15$, holding cached batches fixed) on \textsc{PubMed}, \textsc{C4}, and \textsc{FineWeb-Edu}, and evaluate matched baselines on subsamples drawn from the exact same batches: pooled $200$-document ($10$/batch; $150$ for $\mathrm{LB}$ and $\mathrm{UB}$) Vendi Score~\citep{friedman2022vendi} and R\'enyi Kernel Entropy~\citep{jalali2023rke} using \texttt{all-MiniLM-L6-v2} (SBERT), \texttt{bge-base-en-v1.5} (BGE), and mean-pooled non-padding GPT-2 last-layer hidden states, within-batch $\mathrm{Distinct}$-$n$ ($n \in \{1,2,3,4\}$)~\citep{li2016diversity} ($10{,}240$ docs), and $20$-topic LDA entropy~\citep{blei2003latent} ($2{,}000$ docs, $100$/batch).
+For every corpus we compute batch-level jackknife $95\%$ confidence intervals ($t_{N-1}$ over $N$ batches, since pairwise distances form a degree-2 U-statistic whose naive pair SE understates variance), decompose cross-seed adaptation/Monte Carlo noise versus single-seed batch-sampling uncertainty across seeds $\{42, 43, 44\}$ ($N=15$, holding cached batches fixed) on \textsc{PubMed}, \textsc{C4}, and \textsc{FineWeb-Edu}, and evaluate matched baselines on subsamples drawn from the exact same batches: pooled $200$-document ($10$/batch; $150$ for $\mathrm{LB}$ and $\mathrm{UB}$) Vendi Score~\citep{friedman2022vendi} and R\'enyi Kernel Entropy~\citep{jalali2023rke} using \texttt{all-MiniLM-L6-v2} (SBERT)~\citep{reimers2019sentence}, \texttt{bge-base-en-v1.5} (BGE)~\citep{xiao2024cpack}, and mean-pooled non-padding GPT-2 last-layer hidden states, within-batch $\mathrm{Distinct}$-$n$ ($n \in \{1,2,3,4\}$)~\citep{li2016diversity} ($10{,}240$ docs), and $20$-topic LDA entropy~\citep{blei2003latent} ($2{,}000$ docs, $100$/batch).
 
 \begin{table*}[h]
 \centering
 \caption{\textbf{Under matched disjoint-batch evaluation across eleven real corpora, Task2Vec separates narrow technical domains from modern web corpora and aligns linearly with BGE Vendi and $\mathrm{Distinct}$-$1/2$, while $\mathrm{LB}$ exhibits a GPT-2 probe head-adaptation sensitivity.} Entries report Task2Vec diversity coefficient (with $95\%$ batch-jackknife CI over $N=20 \times 512$ disjoint sequences; $N=15$ for $\mathrm{LB}$ and $\mathrm{UB}$), pooled $200$-document ($150$ for $\mathrm{LB}$/$\mathrm{UB}$) SBERT Vendi, BGE Vendi, and mean-pooled GPT-2 hidden-state Vendi, mean within-batch $\mathrm{Distinct}$-$1/2$ ($10{,}240$ docs), and $20$-topic LDA entropy ($2{,}000$ docs). }
 \label{tab:matched_modern_baselines}
 \vskip 0.08in
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
 \begin{small}
 \begin{tabular}{lccccccc}
 \toprule
@@ -202,7 +203,8 @@ Ref.\ Lower ($\mathrm{LB}$, $N=15$) & 0.1820 [0.1402, 0.2238] & 1.00 & 1.00 & 1.
 Ref.\ Upper ($\mathrm{UB}$, $N=15$) & 0.3739 [0.3735, 0.3743] & 10.44 & 6.12 & 1.008 & 0.559 & 1.000 & 2.858 \\
 \bottomrule
 \end{tabular}
-\end{small}
+\end{small}%
+}
 \end{table*}
 
 \textbf{Results:} Table~\ref{tab:matched_modern_baselines} and Figure~\ref{fig:exp11_a2_corpora_ci} establish four concrete findings:
@@ -240,7 +242,7 @@ Uniform batch mixing causes each $512$-document batch to approach the same empir
 We therefore treat uniform random batching with fixed batch size as a required reporting protocol for cross-corpus comparisons.
 
 \subsection{Synthetic HMM Falsification, Variety/Balance/Disparity Controls, and Batch Averaging} \label{sec:ginc_controls}
-\textbf{Experiments:} To test whether Task2Vec simply reacts to superficial sample counts or instead responds to genuine structural diversity~\citep{su2026embdiv}, we construct $50$-symbol hidden Markov grammar mixtures with $N=15 \times 128$ sequences under four sweeps: \emph{variety} ($K \in \{1, 2, 5, 10, 20\}$ distinct HMM concepts), \emph{exact duplication} ($K \in \{1, 2, 5, 10, 20\}$ identical copies of concept $0$---a mandatory invariance falsification check), \emph{disparity} ($K=5$ concepts interpolating transition/start parameters $T_k = (1-\varepsilon)T_0 + \varepsilon T_k^{\text{indep}}$ for $\varepsilon \in \{0.0, 0.25, 0.5, 1.0\}$), and \emph{balance skew} ($K=2$ concepts with weights $[p, 1-p]$ for $p \in \{0.50, 0.85, 0.99\}$).
+\textbf{Experiments:} To test whether Task2Vec simply reacts to superficial sample counts or instead responds to genuine structural diversity~\citep{stirling2007framework, su2026embdiv}, we construct $50$-symbol hidden Markov grammar mixtures with $N=15 \times 128$ sequences under four sweeps: \emph{variety} ($K \in \{1, 2, 5, 10, 20\}$ distinct HMM concepts), \emph{exact duplication} ($K \in \{1, 2, 5, 10, 20\}$ identical copies of concept $0$---a mandatory invariance falsification check), \emph{disparity} ($K=5$ concepts interpolating transition/start parameters $T_k = (1-\varepsilon)T_0 + \varepsilon T_k^{\text{indep}}$ for $\varepsilon \in \{0.0, 0.25, 0.5, 1.0\}$), and \emph{balance skew} ($K=2$ concepts with weights $[p, 1-p]$ for $p \in \{0.50, 0.85, 0.99\}$).
 We run all four sweeps under both \emph{document-grouped} generation ($10{,}240$-token single-concept documents chunked sequentially into $128$-token blocks, matching Section~\ref{body:ginc}) and \emph{i.i.d.\ sequence-level} generation (each $128$-token sequence sampled independently from the mixture).
 
 \begin{figure*}[h]
@@ -264,6 +266,7 @@ To test whether Task2Vec dataset rankings depend on GPT-2's specific architectur
 \caption{\textbf{Corpus diversity rankings remain strongly correlated across GPT-2 ($124$\,M), Pythia-160M, and Qwen2.5-0.5B ($494$\,M) despite architecture and tokenizer shifts.} Values show Task2Vec diversity coefficient with $95\%$ batch-jackknife CIs on matched $N=15 \times 512$ batches.}
 \label{tab:probe_sensitivity}
 \vskip 0.08in
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
 \begin{small}
 \begin{tabular}{lccc}
 \toprule
@@ -281,7 +284,8 @@ FineWeb & 0.2453 [0.2428, 0.2478] & 0.2035 [0.1935, 0.2134] & 0.1202 [0.1137, 0.
 Rank / linear corr.\ vs.\ GPT-2 & --- & $r=0.872, \rho=0.833, \tau=0.714$ & $r=0.948, \rho=0.905, \tau=0.786$ \\
 \bottomrule
 \end{tabular}
-\end{small}
+\end{small}%
+}
 \end{table*}
 
 \begin{figure}[h]
@@ -304,6 +308,7 @@ In addition, prompted by two anomalous Mixture cells noted during audit, we perf
 Per-slice $95\%$ question-level CIs have half-widths of $\approx 0.06\text{--}0.11$; note that \texttt{810M (2B) USPTO} is absent from the $20$ released GPT-2 checkpoints. }
 \label{tab:mmlu_slices}
 \vskip 0.08in
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
 \begin{small}
 \begin{tabular}{llccccc}
 \toprule
@@ -337,7 +342,8 @@ Model / Tokens & Training Data & Macro-CE & Medical & Law \& Bus. & STEM & Human
 810M (2B)$^\dagger$ & USPTO + PubMed$^\dagger$ & 4.4881$^\dagger$ & 4.109$^\dagger$ & 4.618$^\dagger$ & 3.945$^\dagger$ & 5.281$^\dagger$ \\
 \bottomrule
 \end{tabular}
-\end{small}
+\end{small}%
+}
 \end{table*}
 
 \textbf{Results:} Across all five non-duplicate GPT-2 triplets ($51$M/$557$M, $51$M/$1.31$B, $117$M/$2.2$B, $345$M/$2.2$B, and $1.5$B/$180$M), the $50/50$ mixture achieves the lowest balanced macro cross-entropy across the four MMLU slices---as well as the lowest Medical cross-entropy---compared to both \textsc{USPTO} and \textsc{PubMed} individually (Table~\ref{tab:mmlu_slices}).
