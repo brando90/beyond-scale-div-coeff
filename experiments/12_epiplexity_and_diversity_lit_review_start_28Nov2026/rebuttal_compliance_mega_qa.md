@@ -64,7 +64,7 @@ On `2026-11-29`, after human verification cleared the OpenReview challenge on [`
 7. **Evaluation Alignment Limitation (`Section 3.7`):** Explicitly stated that frequency-weighted Jaccard checks only unigram frequencies and does not rule out higher-order sequence, syntactic, stylistic, or semantic alignment (`03_experiments.tex:171`).
 8. **4-Stage RTX A4000 Timings & Representation Integration (`Section 3.8`):** Reported verified `seed42` 11-corpus medians (`2.0 s` tokenize, `1,219.6 s` 5-epoch head adaptation, `286.5 s` Fisher, `0.08 s` aggregation; total median `1,511.0 s`, `3.84 GB` peak VRAM) alongside Appendix C.1/G (`r=0.486`) and DSIR positioning without superiority claims (`03_experiments.tex:219–223`).
 9. **Table 4 Bolding Consistency:** Bolded `\textbf{4.537}` for `51M (557M) USPTO` STEM (`03_experiments.tex:324`).
-10. **Anonymized Supplementary Archive (`tmlr_10746_anonymous_supplementary.zip`):** Built `169,490`-byte (`165.5 KiB`, `69` files: `code/`, `scripts/`, `analysis/`, `audit_outputs/`, `outputs/`) strictly anonymized archive verified against all identity/path/syntax checks without altering `src/diversity/`.
+10. **Anonymized Supplementary Archive (`tmlr_10746_anonymous_supplementary.zip`):** Built `169,396`-byte (`165.4 KiB`, `69` files: `code/`, `scripts/`, `analysis/`, `audit_outputs/`, `outputs/`) strictly anonymized archive verified against all identity/path/syntax checks without altering `src/diversity/`.
 
 ### Cross-Company Codex Audit (`codex exec -m gpt-6-astra`) — Findings & Resolution
 
@@ -75,3 +75,45 @@ On `2026-11-29`, after human verification cleared the OpenReview challenge on [`
   3. Corrected Broader Impact page (`p. 18`), `Figure 13` appendix (`Appendix K`), `configurations` vs. `runs` wording, and clarified separate timing medians need not sum to total median.
   4. Resolved `10` narrow-column DMLR overfull boxes, reflowed `math_commands.tex` for `latex_sentence_lines.py --check` (`PASS` across all files in both roots), and rebuilt both PDFs cleanly (`TMLR`: `42` pages, `0` errors/undef refs/overfull boxes; `DMLR`: `55` pages, `0` errors/undef refs/overfull boxes).
 - **Final Open Finding Accounted Honestly:** Codex recorded `CRITICAL: 0, MAJOR: 1, VERDICT: NEEDS_REVISION` specifically because historical computation logs generating the hardcoded `0.208/0.207/0.199/0.160` GPT-4o constants could not be recovered (`03_experiments.tex:153` discloses this transparently rather than fabricating provenance). Stale `"HTTP 403"` disclaimer in `openreview_revision_response.md:29` was updated to reflect direct browser retrieval of all verbatim forum posts.
+
+### Stage 2 Carbon Orchestrator Mega QA (Post-Codex Independent Review)
+
+- **Reviewer & Baseline:** Stage 2 Carbon Orchestrator independent audit from `QA_BASE = 51d9205` across all owned paths (`TMLR_2026_BeyondScale`, `DMLR_2026_BeyondScale`, `openreview_revision_response.md`, `email_to_ae_giannis_daras_draft.md`, `tmlr_10746_anonymous_supplementary.zip`).
+- **Caught & Fixed (`CRITICAL: 2`, `MAJOR: 1` inside `tmlr_10746_anonymous_supplementary.zip` -> `CRITICAL: 0, MAJOR: 0, VERDICT: FIXED`):**
+  1. `CRITICAL` (`code/div_coeff.py:629-630` inside zip): Removed live GitHub issue URL authored by the first author (`.../issues/70`) while preserving the dataset repository comment.
+  2. `CRITICAL` (`code/div_coeff.py:744` inside zip): Replaced live Hugging Face Discuss thread URL authored by the first author (`.../50879`) with `[personal-link-redacted]`.
+  3. `MAJOR` (`code/task_similarity.py:24, 391, 419` inside zip): Removed commented personal library import (`# import uutils`) and scrubbed the two `uutils` TODO comments, preserving `src/diversity/` untouched in the working tree.
+- **Re-Verified Checks (`PASS`):**
+  - Rebuilt zip: `169,396` bytes (`165.4 KiB < 2 MB`), CRC clean (`testzip() is None`), `69` files, `16/16` `.py` (`ast.parse`) and `49/49` `.json` (`json.loads`) valid, `0` author/institution/path/link leaks.
+  - All `10` verbatim November 11 rebuttal commitments (`UXe6hYu8KI`, `pZtRFcTM2M`, `4rIQOqAGh4`, `dE803L1orI`), `outputs/a2/*_seed42.json` 4-stage RTX A4000 timings (`2.0 s`, `1,219.6 s`, `286.5 s`, `0.08 s`; total `1,511.0 s`, `3.84 GB` VRAM), `Table 4` `51M (557M)` USPTO STEM `\textbf{4.537}`, `9/9` shared TMLR/DMLR SHA-256 parity, `latex_sentence_lines.py --check`, exact `main.aux` labels in response/email drafts, `main.log` (`42` pages, `0` errors/undef refs/overfull), `00_dmlr_beyond_scale.pdf` (`55` pages, `0` errors/overfull/stray aux), and TMLR `main.pdf` anonymity (empty `Author`, `0 ??`, `0` non-citation leaks).
+
+
+### Stage 3 Independent Review — 11-29-2026
+
+**As of:** 11-29-2026. **Baseline:** `51d9205`. **Reviewer:** OpenAI Codex, fresh-context Stage 3. This receipt records independent source review and deterministic checks; it does not claim a new live retrieval of the OpenReview posts. No commit or push was performed.
+
+**Verdict: PASS — 0 critical, 0 major defects.** All ten scoped commitments are reflected in the manuscripts and consistently summarized by the response and action-editor drafts. Shared `.tex` evidence below applies to both venue directories, verified by SHA-256 equality.
+
+| Commitment | Independently inspected evidence |
+|---|---|
+| Probe/objective conditioning | `main.tex:75`, DMLR `00_dmlr_beyond_scale.tex:64`, `01_introduction.tex:21`, `02_method.tex:12`, `05_discussion.tex:10`, `99_appendix.tex:896` |
+| Broader Impact | `main.tex:96`, DMLR `00_dmlr_beyond_scale.tex:94`; TMLR extracted PDF page 18 |
+| Withdraw invalid pair margins | `02_method.tex:162` and Table 1 rows; `99_appendix.tex:641` explicitly invalidates Figure 12 historical bars |
+| Three sampling schemes | `02_method.tex:74`, `99_appendix.tex:694` and `:718` |
+| GPT-2 versus exploratory 7B scope | `03_experiments.tex:18`, `05_discussion.tex:11`, `99_appendix.tex:385`; mirrored abstracts |
+| GPT-4o proxy and provenance boundary | `03_experiments.tex:149–161`; annotation script constants at `experiments/06_gpt4_annotation_validation/run_gpt4_annotation.py:36,41,46,51`; response `:21,29,43`, email `:13` |
+| Evaluation-alignment limitation | `03_experiments.tex:171` |
+| Four-stage timing and representation positioning | `03_experiments.tex:219–223`; independently recomputed medians from 11 real-corpus `outputs/a2/*_seed42.json` files, excluding `lb`/`ub` |
+| Table 4 bolding | `03_experiments.tex:324`, USPTO 51M (557M), STEM `4.537` |
+| Anonymous supplementary archive | All 69 entries scanned, including names and ZIP metadata; targeted locations and parsing checked below |
+
+- **Archive:** 169,396 bytes (< 2,000,000), SHA-256 `94137f6116abd4242bfe4aaaf02653d36f91a5986094c22d85065aa64b459a4f`; CRC check `testzip() is None`; 16/16 Python files pass `ast.parse`, 49/49 JSON files pass `json.loads`. Zero identifying author/institution/handle/private-link/issue-link/absolute-local-path leaks found. Public upstream dataset/software links, upstream license notices, and generic `~/data/` defaults are not author-identifying leaks. ZIP comments and extra fields are empty. `code/div_coeff.py:629–630` retain only the public RedPajama repository URL; `:744` has `[personal-link-redacted]`; all of `code/task_similarity.py` contains zero `uutils` references, including the requested line locations. `git status --short src/` is empty.
+- **Exact timing medians (seconds, n=11):** tokenization `2.0040814876556396`; head adaptation `1219.5659792423248`; Monte Carlo Fisher `286.4610335826874`; aggregation `0.08434247970581055`; total `1511.0113670825958`. These round to the manuscript/draft values `2.0 / 1219.6 / 286.5 / 0.08`, total `1511.0`. Median recorded peak memory is `3835.83251953125` MB, consistent with reported `3.84` GB. Separate stage medians are correctly distinguished from the median total.
+- **Parity and formatting:** 9/9 shared files match by SHA-256 (eight `.tex` files plus `dmlr_bib_refs.bib`); `latex_sentence_lines.py --check` exits 0 across all `.tex` files in both roots; `git diff --check` passes.
+- **Builds and references:** Fresh independent `latexmk -pdf -interaction=nonstopmode -halt-on-error` builds in automatically removed temporary copies both exit 0: TMLR 42 pages, DMLR 55 pages, zero errors, undefined references/citations, or overfull boxes. Extracted PDF text is byte-identical to the checked-in PDFs for both venues. `main.aux` confirms Section 3.6, Tables 1–4 and 7–10, Figures 5–8 and 12–13, and Appendices C/G/H/J/K/M used in the drafts. DMLR working directory has zero stray `.aux` files. No new Markdown files were placed inside `paper_latex/`.
+- **PDF anonymity:** TMLR Author metadata empty; zero `??`; author-name hits are citations/bibliography only, and PDF link annotations contain public literature/dataset URLs. Zero non-citation identity leaks found.
+- **Non-blocking caveats:** TMLR `main.log:598` reports a font-shape substitution (`T1/lmr/bx/sc` undefined), not an undefined reference or compilation error. Historical computation records for the four GPT-4o constants remain unavailable, explicitly disclosed at `03_experiments.tex:153`; neither manuscript nor draft asserts verified `100 × 128` provenance. This disclosed historical limitation is not treated as a new major defect under the review instructions. Upload/posting wording in the drafts remains prospective submission text; this review did not upload or send anything.
+
+CRITICAL: 0
+MAJOR: 0
+VERDICT: PASS
