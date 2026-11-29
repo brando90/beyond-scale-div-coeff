@@ -113,8 +113,8 @@ Specifically, the FIM captures the sensitivity of the learning model to its para
 This sensitivity can indirectly bound the Kolmogorov Complexity by quantifying the model's complexity and its capacity to learn from data, thus offering a bridge between empirical measures of complexity (FIM) and theoretical ones (Kolmogorov Complexity).
 However, explicit relationships quantifying how distances based on Fisher information matrices correlate with true Kolmogorov complexity are not provided.
 
-\textbf{Remarks on approximations to Kolmogorov: } The central way we control for our results to be model agnostic in practice is by fixing the model.
-This means that the data is the only thing being varied, and the features being used for any diversity of computations are consistent.
+\textbf{Remarks on fixed-probe conditioning: } Rather than rendering the metric model-agnostic, fixing the probe network, tokenizer, objective, and adaptation protocol holds those conditioning choices constant while data varies.
+Resulting scores remain strictly probe- and objective-conditioned rather than model-independent measurements of corpus diversity.
 Since Kolmogorov Complexity is uncomputable, we conjecture this is approximately optimal---given that it is essential in practice to have a way to represent the data.
 
 \subsection{Why Shannon Token Entropy is Unsuitable as a Measure of Training-Data Diversity}
@@ -382,7 +382,7 @@ Total & 15 & 45 & 27 & 2 & 25 & 45 CE rows (Tables~\ref{tab:div_vs_ce_val}--\ref
 \end{table*}
 
 \begin{table*}[h]
-\caption{\textbf{Held-out validation cross-entropy and perplexity across all seven LLaMA-2 7B configurations (runs 1--7).} We report validation cross-entropy (unparenthesized) and perplexity $\exp(\mathrm{CE})$ (in parentheses; values reflect higher-precision CEs prior to two-decimal rounding, differing by $< 1\%$ from $\exp(\text{printed CE})$) on OpenWebText2 (diversity $0.222$) and C4 (diversity $0.237$).
+\caption{\textbf{Exploratory, extremely token-limited LLaMA-2 7B held-out validation cross-entropy and perplexity across all seven configurations (runs 1--7).} We report validation cross-entropy (unparenthesized) and perplexity $\exp(\mathrm{CE})$ (in parentheses; values reflect higher-precision CEs prior to two-decimal rounding, differing by $< 1\%$ from $\exp(\text{printed CE})$) on OpenWebText2 (diversity $0.222$) and C4 (diversity $0.237$).
 Pre-training dataset diversities are $0.158$ (USPTO), $0.168$ (PubMed), and $0.195$ (USPTO+PubMed).
 C4 validation has 365K examples and OpenWebText2 has 33.4K examples.
 Table entries continue for all eight GPT-2 configurations in Table~\ref{tab:div_vs_ce_val_cont}.}
@@ -638,7 +638,7 @@ This setting is shown in Figure~\ref{fig:batchsize_network_experiments} (right).
     \includegraphics[width=0.49\linewidth]{plots/bs_curve.png}
     \includegraphics[width=0.49\linewidth]{plots/barplot_200tasks_bs512_diffmodel.png}
   \caption{\textbf{Diversity coefficients of C4 computed using different task batch sizes show positive and diminishing returns with increasing batch size (left).
-  Diversity coefficients of C4 and WikiText-103 computed using different GPT-2 probe network configurations show that random networks' estimates likely diverge from those of pretrained networks (in particular, they appear to underestimate diversity), and non-finetuned networks overestimate diversity vs. finetuned networks (right).} Legacy pair-level $95\%$ confidence intervals for diversity coefficients are plotted, and are too narrow to be visible at this scale (see Section~\ref{sec:matched_modern_baselines} for batch-level CIs). "pt" refers to pretrained network and "rand" refers to randomly initialized network. "ft" refers to a network that was finetuned per task and "no ft" refers to no finetuning performed.}
+  Diversity coefficients of C4 and WikiText-103 computed using different GPT-2 probe network configurations show that random networks' estimates likely diverge from those of pretrained networks (in particular, they appear to underestimate diversity), and non-finetuned networks overestimate diversity vs. finetuned networks (right).} Historical pair-level error bars were rendered in the original figure artifact and are invalid for statistical inference because batch pairs are dependent (superseded by Section~\ref{sec:matched_modern_baselines}'s batch-level U-statistic confidence intervals). "pt" refers to pretrained network and "rand" refers to randomly initialized network. "ft" refers to a network that was finetuned per task and "no ft" refers to no finetuning performed.}
   \label{fig:batchsize_network_experiments}
 \end{figure*}
 
@@ -691,9 +691,10 @@ Diversity coefficients in Table~\ref{tab:div} were computed using uniformly shuf
 In legacy versions of Table~\ref{tab:div}, uncertainty intervals were computed across the $\binom{N}{2}$ dependent pairwise entries, yielding artificially tight $\sim 10^{-5}$ margins.
 In this revision, all newly computed diversity coefficients report valid batch-level degree-2 U-statistic jackknife and bootstrap 95\% confidence intervals (Section~\ref{body:div_coeff_natural_lang}).
 
-\subsection{Diversity Coefficient Computation of Concatenated Datasets}
+\subsection{Diversity Coefficient Computation of Concatenated Datasets (Cross-Diversity Batching)}
 \label{appendix:concat_datasets}
-The diversity coefficient of a concatenated dataset of C4 and WikiText-103 was measured over a combined set of batches.
+Note that concatenated/cross-diversity coefficients in this section draw each batch strictly from a single source dataset (cross-diversity scheme) rather than mixing sequences within a batch, so magnitudes are not directly interchangeable with interleaved mixture coefficients.
+The cross-diversity coefficient of concatenated C4 and WikiText-103 was measured over a combined set of single-source batches.
 Each batch consisted of sequences sampled from one of these datasets, e.g. a batch could have sequences randomly sampled from C4 \underline{or} WikiText-103 but not both.
 The coefficient was computed over 400 batches of batch size 512 (200 batches from each dataset).
 Note that for the concatenated dataset, we utilized the same 200 batches per dataset that were used to compute the coefficients of C4 and of WikiText-103 individually.
@@ -702,8 +703,8 @@ The diversity coefficient of concatenated five sub-datasets of The Pile was comp
 Similarly to the concatenated dataset of C4 and WikiText-103, we utilized the same 200 batches per dataset that were used to compute the coefficients of each individual sub-dataset.
 
 
-\subsection{Diversity Coefficient of The Pile vs. Concatenation of Five Sub-Datasets}
-We make a clarification on the approach taken to evaluate the diversity coefficient for The Pile vs. for concatenation of its five sub-datasets.
+\subsection{Interleaved 22-Source The Pile vs. Concatenation of Five Single-Source Sub-Datasets}
+We clarify why these two values reflect distinct sampling schemes (22-source interleaved within-batch mixing vs.\ five-source single-component cross-diversity batching) and should not be compared as if sampled identically.
 
 The diversity coefficient of The Pile was computed over 200 batches sampled across all 22 sub-datasets of The Pile.
 This means that any given batch could contain sequences across all 22 sub-datasets, i.e. a batch could have sequences from Pile-CC, HackerNews, and NIH ExPorter.
@@ -714,8 +715,9 @@ Each batch contained sequences from only one sub-dataset, i.e. a batch could onl
 We hypothesize this distinction in the diversity coefficient computation explains why the concatenated dataset has higher diversity, even though it consists of only five of the 22 sub-datasets of The Pile.
 For the diversity coefficient of The Pile, because batches were sampled such that any batch contains sequences from across the 22 sub-datasets, the batch representations learned by the probe network may have been more similar, resulting in lower diversity relative to the concatenated dataset.
 
-\subsection{Details on Mixes used for Interleaved Datasets}
+\subsection{Details on Interleaved Mixture Datasets (Within-Batch Mixing)}
 \label{appendix:mixdetails}
+All mixtures below use within-batch interleaving (sequences from constituent corpora appear inside each batch), distinct from the single-source concatenated cross-diversity scheme in Appendix~\ref{appendix:concat_datasets}.
 
 "C4 and WikiText-103 (Mix1)" denotes an interleaved dataset, i.e. a dataset where examples from each sub-dataset are randomly mixed together according to their proportion in the mix, so that if you iterate through each example in a 1:1 mix then you might see e.g. Dataset1 example, Dataset2 example, Dataset1 example, Dataset1 example, Dataset2 example. Mix1 indicates that this interleaved dataset is 75\% C4 examples and 25\% WikiText-103 examples.\\
 
@@ -890,16 +892,12 @@ The cosine distance is smooth and does not have this discontinuity issue.
     Testing this hypothesis at larger parameter and token scales remains future work, while our results provide controlled associational evidence on held-out web cross-entropy.
 \end{enumerate}
 
-Another benefit is that our method does not rely on activations from an arbitrarily selected layer in a network.
-Lastly, note that activations may be unreliable for embedding dataset/tasks because large distances between datasets/tasks may be due to well-separated decision boundaries instead of intrinsic semantic properties of the dataset/task.
-In contrast, the diversity coefficient is well-justified, extensively tested in our work and previous work, e.g. the diversity coefficient correlates with ground truth diversities, cluster according to semantics, taxonomy etc.
-(see Section~\ref{appendix:ground_truth_div} and \citep{task2vec, diversity}).
-In short, FIM-based representations are motivated by information theory (e.g. FIMs are metrics in distributions) and have been extensively tested by independent sources \citep{diversity, task2vec, nlp_task2vec}.
+Because Task2Vec weights model sensitivity across parameter groups via the Fisher Information Matrix rather than raw hidden activations from one arbitrary layer, it captures adaptation geometry tied to next-token prediction \citep{task2vec, diversity, nlp_task2vec}.
+At the same time, dependence on the probe architecture, tokenizer, next-token prediction objective, head-adaptation hyperparameters, and batch-sampling protocol is a genuine methodological limitation rather than a removable nuance: values are conditional on those choices and cannot be interpreted as task-independent semantic diversity.
 
-Data has taken a central role in the success of modern machine learning methods, like GPT4 \citep{gpt4}, CLIP \citep{clip}, and PaLM 2 \citep{google2023palm2}, with special relevance for architectures with few inductive biases, like the popular Transformer \citep{vaswani2017attention}.
-Therefore, it is paramount to understand the pretraining data we use, beyond scale alone.
-We conclude the diversity coefficient is a trustworthy metric, and conjecture the diversity coefficient can be used to build quality, diverse datasets for LLMs.
-We hope our contributions inspire more effective data collection and curation in machine learning that goes beyond scale alone for general-purpose language modeling.
+Data composition plays a central role in modern Transformer language models \citep{vaswani2017attention, gpt4}.
+Within the controlled scope tested in this work, the diversity coefficient offers one reproducible, probe- and objective-conditioned diagnostic of inter-batch structural variability, complementing rather than replacing quality, safety, provenance, and downstream utility evaluations.
+We hope this work encourages transparent quantitative reporting of pre-training data variability alongside standard scaling dimensions.
 
 
 % % let's address reviewers suggestions:

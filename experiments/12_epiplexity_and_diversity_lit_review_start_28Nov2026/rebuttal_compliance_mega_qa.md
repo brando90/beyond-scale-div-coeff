@@ -46,3 +46,32 @@
 | **Epiplexity + EmbDivBench (Su et al.) + Stirling diversity literature (`816e`, `4H4L`)** | `Section 4` (`04_related_work.tex`), `Appendix B` (`99_appendix.tex`), `dmlr_bib_refs.bib` | **Verified** |
 | **Scope limit instead of 10B–50B pre-training run (`816e`)** | `Section 5` (`05_discussion.tex:11-12`) | **Verified** |
 | **Single follow-up OpenReview comment + unsent AE email draft** | `experiments/11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/openreview_revision_response.md`, `email_to_ae_giannis_daras_draft.md` | **Verified** |
+
+---
+
+## 4. November 29 Live Verbatim Forum Closure & Cross-Company Codex Audit (`gpt-6-astra`)
+
+On `2026-11-29`, after human verification cleared the OpenReview challenge on [`https://openreview.net/forum?id=3ndFgcqAic`](https://openreview.net/forum?id=3ndFgcqAic), read-only browser inspection retrieved the complete verbatim text of all `7 / 7` notes (`3` reviews: `buGzhNJXAr` [Scgf], `V1yRAiQIWB` [816e], `FKCUQb25mD` [4H4L]; `4` November 11 rebuttals: `UXe6hYu8KI`, `pZtRFcTM2M`, `4rIQOqAGh4`, `dE803L1orI`; `0` replies after Nov 11).
+
+### Additional Verbatim Commitments Closed (`QA_BASE = 51d9205`)
+
+1. **Probe-, objective-, tokenizer-, adaptation-, & batching-conditioned framing:** Updated Abstract (`main.tex:75`, `00_dmlr_beyond_scale.tex:64`), Introduction (`01_introduction.tex:21, 32`), Method opening (`02_method.tex:12`), Discussion (`05_discussion.tex:10`), Appendix C.3 (`99_appendix.tex`), and Appendix M (`99_appendix.tex:896`, replacing rejection of model dependence with an explicit methodological limitation).
+2. **Expanded Broader Impact Statement:** Updated both `main.tex:96` and `00_dmlr_beyond_scale.tex:94` (`p. 18` in TMLR) to warn that maximizing diversity alone can reward noisy, low-quality, harmful, private, or copyrighted material, that English GPT-2 probe/tokenizer biases favor certain varieties/structures, and that separate privacy, provenance, safety, and task-utility checks are required.
+3. **`Table 1` & `Figure 12` Invalid Pair-Level Margins Withdrawn:** Removed all legacy $\pm$ pair-level intervals from `Table 1` (`02_method.tex:162–199`), noted non-monotonic mixture example `C4+WikiText-103 Mix1` (`0.235 < 0.2374` C4 alone), and marked `Figure 12` historical error bars invalid for inference (`99_appendix.tex:641`).
+4. **3-Scheme Sampling Taxonomy:** Explicitly distinguished interleaved multi-source mixtures, single-component concatenated cross-diversity batches, and equal-source pre-training mixtures (`02_method.tex:74`, `99_appendix.tex:694–720`).
+5. **Sub-Convergent GPT-2 vs. Exploratory `7B` Scope:** Separated `8` principal small GPT-2 configurations (`51M`–`1.5B`, `4.82`–`7.28` nats, explicitly noting no convergence or initialization-matched/in-domain learning-curve checks) from `7` exploratory, extremely token-limited LLaMA-2 `7B` configurations (`Abstract`, `Intro`, `Section 3.1`, `Section 5`, `Table 8` caption).
+6. **GPT-4o Proxy-Annotation Framing & Honest Provenance Boundary:** Renamed `Section 3.6` (`03_experiments.tex:149`), stated proxy scope vs. human validation, and honestly disclosed that the script's hard-coded reference scores (`0.208, 0.207, 0.199, 0.160`) lack archived computation logs (`Section 3.6:152–155`).
+7. **Evaluation Alignment Limitation (`Section 3.7`):** Explicitly stated that frequency-weighted Jaccard checks only unigram frequencies and does not rule out higher-order sequence, syntactic, stylistic, or semantic alignment (`03_experiments.tex:171`).
+8. **4-Stage RTX A4000 Timings & Representation Integration (`Section 3.8`):** Reported verified `seed42` 11-corpus medians (`2.0 s` tokenize, `1,219.6 s` 5-epoch head adaptation, `286.5 s` Fisher, `0.08 s` aggregation; total median `1,511.0 s`, `3.84 GB` peak VRAM) alongside Appendix C.1/G (`r=0.486`) and DSIR positioning without superiority claims (`03_experiments.tex:219–223`).
+9. **Table 4 Bolding Consistency:** Bolded `\textbf{4.537}` for `51M (557M) USPTO` STEM (`03_experiments.tex:324`).
+10. **Anonymized Supplementary Archive (`tmlr_10746_anonymous_supplementary.zip`):** Built `169,490`-byte (`165.5 KiB`, `69` files: `code/`, `scripts/`, `analysis/`, `audit_outputs/`, `outputs/`) strictly anonymized archive verified against all identity/path/syntax checks without altering `src/diversity/`.
+
+### Cross-Company Codex Audit (`codex exec -m gpt-6-astra`) — Findings & Resolution
+
+- **CLI Fallback Trail:** `agy --model claude-opus-5-5-high` hit `RESOURCE_EXHAUSTED` (third-party quota reset in 29h), so independent cross-company QA was executed on OpenAI `codex exec -m gpt-6-astra` (quota reset Nov 29 10:33 AM).
+- **Fixes Applied by Codex:**
+  1. Scrubbed residual personal ChatGPT/Claude/Colab links, cluster-path residue, and author initials inside `tmlr_10746_anonymous_supplementary.zip`, repaired invalid anonymized Python identifier in `code/div_coeff.py:265`, and confirmed all `69` archived files, `49` JSONs, and `16` Python files parse cleanly.
+  2. Caught and removed an unsupported `$100\times 128$` provenance claim for the `0.208/0.207/0.199/0.160` GPT-4o reference constants in `03_experiments.tex:153`, replacing it with the exact evidentiary boundary (`pZtRFcTM2M` compliance: do not guess provenance without computation records).
+  3. Corrected Broader Impact page (`p. 18`), `Figure 13` appendix (`Appendix K`), `configurations` vs. `runs` wording, and clarified separate timing medians need not sum to total median.
+  4. Resolved `10` narrow-column DMLR overfull boxes, reflowed `math_commands.tex` for `latex_sentence_lines.py --check` (`PASS` across all files in both roots), and rebuilt both PDFs cleanly (`TMLR`: `42` pages, `0` errors/undef refs/overfull boxes; `DMLR`: `55` pages, `0` errors/undef refs/overfull boxes).
+- **Final Open Finding Accounted Honestly:** Codex recorded `CRITICAL: 0, MAJOR: 1, VERDICT: NEEDS_REVISION` specifically because historical computation logs generating the hardcoded `0.208/0.207/0.199/0.160` GPT-4o constants could not be recovered (`03_experiments.tex:153` discloses this transparently rather than fabricating provenance). Stale `"HTTP 403"` disclaimer in `openreview_revision_response.md:29` was updated to reflect direct browser retrieval of all verbatim forum posts.

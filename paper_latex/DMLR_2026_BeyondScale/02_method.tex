@@ -8,8 +8,8 @@
 \end{figure*}
 
 Our aim is to formalize dataset variability and test its empirical association with held-out cross-entropy and downstream capability metrics.
-We estimate the diversity of a dataset through the Task2Vec diversity coefficient for natural language, which embeds uniformly sampled, disjoint batches of data using Task2Vec embeddings \citep{task2vec} and computes the expected pairwise distance between them (Figure~\ref{fig:div_pipeline}).
-It summarizes inter-batch structural variability because distances between Task2Vec Fisher embeddings reflect how differently the probe network relies on its parameters across batches.
+We estimate corpus variability through the Task2Vec diversity coefficient for natural language, which embeds uniformly sampled, disjoint batches of data using Task2Vec embeddings \citep{task2vec} and computes the expected pairwise distance between them (Figure~\ref{fig:div_pipeline}).
+Because the representation depends on next-token prediction gradients of a fixed probe, the coefficient is strictly conditional on the objective, probe network, tokenizer, head-adaptation protocol, and batch-sampling scheme---making it a task-conditioned featurization of data rather than a purely data-intrinsic or task-independent semantic property.
 
 \subsection{Computing Task2Vec Embeddings For Text}
 \label{body:computing_task2vec}
@@ -71,6 +71,7 @@ The diversity coefficient is a property of both the underlying corpus and how do
 To measure corpus variability without artificial intra-batch homogeneity, $D$ must be uniformly shuffled once prior to slicing $N$ non-overlapping batches $B_1, \dots, B_N$.
 (We discovered during code auditing that repeatedly calling \texttt{dataset.shuffle(seed=seed).take(B)} inside the batch loop with a constant seed returned the identical batch on every step and collapsed corpus scores to $\approx 0.129$; fixing this bug restores disjoint sampling.)
 Section~\ref{sec:experiments} quantifies how non-uniform grouping (by source domain, length, or semantic cluster) alters the measured coefficient even on identical underlying documents.
+Throughout the paper, we separate three sampling schemes whose scores are not directly interchangeable: (i) interleaved multi-source mixtures (Table~\ref{tab:div} Mix1/Mix2; Appendix~\ref{appendix:mixdetails}), (ii) single-component concatenated cross-diversity batches (Table~\ref{tab:div} right column; Appendix~\ref{appendix:concat_datasets}), and (iii) equal-source interleaved pre-training corpora (Section~\ref{sec:experiments}); note also that interleaved mixtures need not exceed every individual component (e.g., C4+WikiText-103 Mix1 is $0.235$ vs.\ $0.2374$ for C4 alone).
 
 \paragraph{Valid batch-level U-statistic confidence intervals.}
 Because all $\binom{N}{2}$ off-diagonal entries $D_{ij}$ share the $N$ underlying batch embeddings $\{B_1, \dots, B_N\}$, treating $\binom{N}{2}$ pairs as i.i.d.\ observations severely underestimates sampling uncertainty (yielding artificially narrow intervals of $\sim 10^{-5}$ in legacy tables).
@@ -158,46 +159,44 @@ Details and properties are given in Appendix~\ref{appendix:cross_div_justificati
 %%%%%%%%%%%%%%
 \begin{table*}[t]
 % 4.23 for Pile-CC
-\caption{\textbf{Legacy 200-batch GPT-2 diversity coefficients of LLM pre-training datasets lie above specialized technical corpora (NIH ExPorter, USPTO, PubMed) and below the uniform-token conceptual upper reference point ($\mathrm{UB}$), while cross-diversity concatenations consistently exceed their components.} Values and $\pm$ intervals in this historical table report legacy pair-level error margins from our initial 200-batch run (before our batch-sampling and jackknife-CI overhaul); see Table~\ref{tab:matched_modern_baselines} in Section~\ref{sec:matched_modern_baselines} for disjoint-batch re-evaluations with valid batch-level $95\%$ jackknife confidence intervals and our minimum-vocabulary reference diagnostic.
-For the diversity coefficient, batches of text sequences were sampled from a mixed (i.e. interleaved) pool of sequences from all sub-datasets.
-Thus, sequences from both sub-datasets are present in the same batch at a rate dictated by the data mixture.
-Mix1 stands for a data mixture with ratio 3:1 (i.e., 0.75 to 0.25) for C4 and WikiText-103.
-Mix2 stands for a five-dataset mixture using the LLaMA v1 source proportions scaled to five sub-datasets of The Pile (see Appendix~\ref{appendix:concat_datasets} for details).
-Note, cross diversity does \textit{not} mix datasets when computing the corresponding coefficient.
-Instead, we sample batches entirely from one of the sub-datasets; the distance between batches is then used to compute the cross diversity (see Appendix~\ref{appendix:cross_div_justification} for explanation). }
+\caption{\textbf{Legacy 200-batch GPT-2 diversity point estimates of LLM pre-training datasets lie above specialized technical corpora (NIH ExPorter, USPTO, PubMed) and below the uniform-token conceptual upper reference point ($\mathrm{UB}$), while cross-diversity concatenations exceed their individual components.} Legacy pair-level $\pm$ intervals from this initial 200-batch run have been withdrawn because $\binom{200}{2}=19{,}900$ pairwise distances across $200$ shared batches are not independent; see Table~\ref{tab:matched_modern_baselines} in Section~\ref{sec:matched_modern_baselines} for disjoint-batch re-evaluations with valid batch-level $95\%$ jackknife confidence intervals and our minimum-vocabulary reference diagnostic.
+For the diversity coefficient, batches of text sequences were sampled from a mixed (interleaved) pool of sequences from all sub-datasets, whereas cross-diversity batches were each drawn from a single sub-dataset (Appendices~\ref{appendix:cross_div_justification} and~\ref{appendix:concat_datasets}).
+Mix1 stands for an interleaved mixture with ratio 3:1 (0.75 to 0.25) for C4 and WikiText-103, and Mix2 stands for a five-dataset interleaved mixture using the LLaMA v1 source proportions scaled to five sub-datasets of The Pile (Appendix~\ref{appendix:mixdetails}); note that interleaved C4+WikiText-103 ($0.235$) does not exceed C4 alone ($0.2374$). }
 \vskip 0.15in
 \begin{center}
 \begin{small}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
 \begin{sc}
 \begin{tabular}{lcc}
 \toprule
-Dataset & Diversity Coeff. & Cross Diversity Coeff. \\
+Dataset & Diversity (Point Est.) & Cross Diversity (Point Est.) \\
 \midrule
-Min-Vocab Ref. (LB) & $\textbf{0.0525}\pm 3.41\textrm{e-}4$ & (same as left) \\
+Min-Vocab Ref. (LB) & $\textbf{0.0525}$ & (same as left) \\
 
-NIH ExPorter & $0.15 \pm 3.218\textrm{e-}5$ & (same as left)\\
-USPTO & $0.1582 \pm 4.09\textrm{e-}5$ & (same as left) \\
-PubMed Abstracts & $0.168 \pm 2.63\textrm{e-}5$ & (same as left) \\
-HackerNews & $0.201 \pm 4.52\textrm{e-}5$ & (same as left) \\
+NIH ExPorter & $0.15$ & (same as left)\\
+USPTO & $0.1582$ & (same as left) \\
+PubMed Abstracts & $0.168$ & (same as left) \\
+HackerNews & $0.201$ & (same as left) \\
 
-WikiText-103 & $0.2140 \pm 7.93\textrm{e-}5$ & (same as left) \\
+WikiText-103 & $0.2140$ & (same as left) \\
 
-Combination of five datasets (Mix2) & $ \textbf{0.217} \pm 9.81\textrm{e-}4$ & $\textbf{0.2939} \pm 2.03\textrm{e-}4$ \\
+Combination of five datasets (Mix2) & $\textbf{0.217}$ & $\textbf{0.2939}$ \\
 
-SlimPajama & $0.221 \pm 9.97\textrm{e-}4$ & (same as left) \\ % https://wandb.ai/brando/beyond-scale/runs/oyspg0r9?workspace=user-brando
-OpenWebtext & $ 0.222 \pm  1.00\textrm{e-}3 $ & (same as left) \\ % https://wandb.ai/brando/beyond-scale/reports/Skylion007-openwebtext-div_coeff-for-samuya--Vmlldzo1MjY0NDcw
+SlimPajama & $0.221$ & (same as left) \\ % https://wandb.ai/brando/beyond-scale/runs/oyspg0r9?workspace=user-brando
+OpenWebtext & $0.222$ & (same as left) \\ % https://wandb.ai/brando/beyond-scale/reports/Skylion007-openwebtext-div_coeff-for-samuya--Vmlldzo1MjY0NDcw
 
-C4 and WikiText-103 (Mix1) & $ \textbf{0.235} \pm  1.04$\textrm{e-}3 & $\textbf{0.2711} \pm 3.22\textrm{e-}4$\\ % https://wandb.ai/brando/beyond-scale/runs/i29297m2/overview?workspace=user-brando
-C4 & $0.2374 \pm 2.785\textrm{e-}5$ & (same as left) \\
+C4 and WikiText-103 (Mix1) & $\textbf{0.235}$ & $\textbf{0.2711}$\\ % https://wandb.ai/brando/beyond-scale/runs/i29297m2/overview?workspace=user-brando
+C4 & $0.2374$ & (same as left) \\
 
-The Pile & $0.2463 \pm 3.034\textrm{e-}5$ & (same as left) \\
-Pile-CC & $\textbf{0.2497} \pm 3.41\textrm{e-}5$ & (same as left) \\
+The Pile & $0.2463$ & (same as left) \\
+Pile-CC & $\textbf{0.2497}$ & (same as left) \\
 
-Uniform-Token Ref. (UB) & $\textbf{0.4037} \pm 1.932\textrm{e-}5$ & (same as left)\\
+Uniform-Token Ref. (UB) & $\textbf{0.4037}$ & (same as left)\\
 \bottomrule
 \end{tabular}
 \label{tab:div}
-\end{sc}
+\end{sc}%
+}
 \end{small}
 \end{center}
 \vskip -0.1in

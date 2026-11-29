@@ -71,13 +71,12 @@ $^{1}$Department of Computer Science, Stanford University, Stanford, CA 94305, U
 \makeatletter\let\AND\@undefined\makeatother
 
 \begin{abstract}
-Current trends in pre-training Large Language Models (LLMs) primarily focus on the scaling of model and dataset size.
-While the \textit{quality} of pre-training data is considered an important factor for training powerful LLMs, it remains a nebulous concept that has not been rigorously characterized.
-To this end, we propose a formalization of one key aspect of data quality---measuring the \textit{variability} of natural language data---specifically via a measure we call the diversity coefficient.
-Our empirical analysis shows that the proposed diversity coefficient aligns with intuitive properties of diversity and variability, increasing with distinct latent concepts, vocabulary richness, and heterogeneous corpus concatenation, while remaining invariant in a duplicated-concept control where effective diversity is unchanged.
-Then, we measure the diversity coefficient of publicly available pre-training datasets alongside sentence-embedding, Vendi Score, $n$-gram, and topic-entropy baselines, demonstrating that web-scale pre-training corpora exhibit high formal diversity relative to conceptual reference baselines and validating rankings against human-proxy judgments ($86.7\%$ GPT-4o agreement, $\kappa = 0.73$).
-Finally, we conduct controlled pre-training experiments across 45 GPT-2 and LLaMA-2 runs (15 model-budget triplets, 51M to 7B parameters) on patent and biomedical corpora (diversity 0.158--0.195), finding consistent negative associations with held-out web cross-entropy while observing null correlations on standard question-level accuracy benchmarks at these small scales.
-We conclude that our formal notion of diversity captures meaningful structural variability of pre-training corpora when batches are constructed via uniform shuffling and uncertainty is quantified at the batch level.
+Current trends in pre-training Large Language Models (LLMs) primarily focus on scaling model and dataset size, whereas pre-training data \textit{quality} remains under-characterized.
+To study one facet of data quality, we formalize the \textit{variability} of natural language corpora via the Task2Vec diversity coefficient: a probe- and task-conditioned measure defined as the expected pairwise normalized-Fisher cosine distance between Task2Vec representations of batches, conditional on the next-token prediction objective, probe network, tokenizer, head-adaptation protocol, and batch-sampling scheme rather than a standalone certification of dataset quality or a task-independent semantic diversity score.
+Our empirical analysis shows that the diversity coefficient increases with distinct latent concepts, vocabulary richness, and heterogeneous corpus concatenation, while remaining invariant in a duplicated-concept control where effective diversity is unchanged.
+We evaluate public pre-training datasets alongside sentence-embedding, Vendi Score, $n$-gram, and topic-entropy baselines, showing that web-scale corpora score higher than narrow technical corpora relative to conceptual reference baselines and align with a GPT-4o proxy-annotation agreement study ($86.7\%$ agreement, $\kappa = 0.73$).
+Finally, we report controlled pre-training experiments spanning eight small GPT-2 configurations (51M--1.5B parameters, 180M--2.2B tokens) and seven exploratory, extremely token-limited LLaMA-2 7B configurations (6.36M--25.4M tokens) on patent and biomedical corpora (diversity 0.158--0.195), observing limited associational reductions in held-out web cross-entropy alongside null correlations on standard question-level benchmarks at these sub-convergent token budgets.
+We conclude that our formal notion of diversity captures one probe-conditioned aspect of inter-batch corpus variability when batches are constructed via uniform shuffling and uncertainty is quantified at the batch level, while requiring separate quality, safety, and task-utility evaluations.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -95,10 +94,11 @@ We conclude that our formal notion of diversity captures meaningful structural v
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Broader Impact Statement}
-This work proposes the diversity coefficient as a quantitative metric for data quality in LLM pre-training.
-By making data diversity formally measurable, we enable researchers and practitioners to design more principled and transparent data curation pipelines.
-A potential concern is that diversity metrics could be gamed or misused to justify data collection practices that raise privacy or copyright issues; we encourage responsible use alongside appropriate data governance.
-All datasets used in this study are publicly available.
+This work proposes the diversity coefficient as a quantitative metric for one aspect of inter-batch variability in LLM pre-training data.
+However, maximizing the diversity coefficient alone can reward noisy, low-quality, harmful, private, or copyrighted material.
+Moreover, computing Task2Vec embeddings with an English GPT-2 probe network and tokenizer can favor some language varieties, domains, and linguistic structures over others.
+Appropriate practical use therefore requires separate privacy, provenance, safety, and task-utility checks; the diversity coefficient is not a standalone certification of dataset quality.
+All datasets evaluated in this study are publicly available.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \input{98_acknowledgments}
