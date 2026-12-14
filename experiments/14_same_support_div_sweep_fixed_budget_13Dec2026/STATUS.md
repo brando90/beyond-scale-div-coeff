@@ -1,4 +1,4 @@
-# Exp 14 STATUS: as of Mon 14 Dec 2026, ~03:05 PT (scheduled check, task DCAB-7)
+# Exp 14 STATUS: as of Mon 14 Dec 2026, 02:42 PT (scheduled check, task DCAB-7)
 
 ## Summary
 **No Exp 14 numbers exist yet. 0/8 primary runs and 0/4 Task2Vec checks are done.** H1 (amendment A1) verdict: PENDING.
@@ -29,7 +29,7 @@
 - Job order: primary 8 runs (+4 Task2Vec after seed 0), then the secondary sweep (10 runs + 5 Task2Vec).
 
 ## Blocker
-**No fully free GPU on any SNAP node at 02:30–03:00 PT.** mercury2: all 10 A4000s held by Brando's own compel_exp07
+**No fully free GPU on any SNAP node at 02:20–02:42 PT.** mercury2: all 10 A4000s held by Brando's own compel_exp07
 (GPUs 0–7) and lean4ai SFT (8–9). skampere3: all 8 B200s in use (rschaef, vmadan incl. the GPUs 2/4 hold, alexspan,
 yallouah, plus Brando's vLLM). mercury1, skampere1, skampere2: also all occupied. Disk: mercury2 /lfs 100% (686 MB free);
 /dfs/scratch1 100% (106 GB free). Once one GPU frees: ~30–40 min per run on an A4000 (faster on a B200).
