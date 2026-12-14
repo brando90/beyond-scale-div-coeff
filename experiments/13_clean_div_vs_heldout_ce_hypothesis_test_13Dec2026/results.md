@@ -70,3 +70,33 @@ uploads excluded); the paper tables are the only source for A1–A4.
 ## Resolution
 Exp 14 (same-support USPTO/PubMed proportion sweep at a fixed token budget, multiple seeds), which varies
 div while holding domain support fixed.
+
+## Addendum (14 Dec 2026, ~00:30 PT): mega-QA robustness, not part of the pre-registered rule
+Reviewers: agy Gemini 4 Carbon (High) and Claude Opus 5.5 (High), run independently. Reviews are in
+`experiments/14_.../qa/`. Both agree INCONCLUSIVE is the correct application of the rule.
+**t_{G−1} 95% CIs for A2** (`tci_exp13.py` → `outputs/A2_t_intervals.json`). Percentile bootstraps over G = 7–8 clusters
+under-cover, so the t intervals are the more conservative reading:
+
+| subset / eval | Mix−best single | PubMed−USPTO |
+|---|---|---|
+| gpt2_8 C4 | −0.151 [−0.192, −0.109] ✔ | −0.065 [−0.165, +0.034] ✘ |
+| gpt2_8 OWT2 | −0.092 [−0.186, +0.002] ✘ | −0.225 [−0.470, +0.020] ✘ |
+| llama_7 C4 | −0.104 [−0.194, −0.014] ✔ | −0.139 [−0.254, −0.024] ✔ |
+| llama_7 OWT2 | −0.061 [−0.184, +0.062] ✘ | −0.196 [−0.341, −0.050] ✔ |
+| all15 C4 | −0.129 [−0.171, −0.086] ✔ | −0.100 [−0.168, −0.032] ✔ |
+| all15 OWT2 | −0.077 [−0.143, −0.012] ✔ | −0.211 [−0.340, −0.083] ✔ |
+
+Under t intervals, two more gpt2_8 OWT2 gates miss, so the verdict stays **INCONCLUSIVE** (not closer to CONFIRMED).
+all15 pools dependent runs (the GPT-2 51M configs share data; the LLaMA runs share an architecture), so all15 is optimistic.
+
+**Further QA points recorded:**
+1. The A1 FE slope is essentially a rescaled Mix−USPTO contrast (3 fixed div values), so A1/A4 add little beyond A2.
+   The effective number of datasets is 3.
+2. The div values carry no error bars (Task2Vec jackknife SE ≈ 0.0006).
+3. A5 document-bootstrap CIs exclude training-seed variance.
+4. PubMed−USPTO flips sign between C4 and OWT2, which fits *eval proximity* as well as diversity.
+
+**Honest claim for the paper today:** "At matched scale, the USPTO+PubMed mixture beats the better single domain on C4 in
+15/15 configs (−0.129 nats, t-CI [−0.171, −0.086]); it is also the most diverse of the three datasets, but with one
+domain pair this cannot be attributed to diversity." Drop "nats per unit div" as an effect size.
+Exp 14 (amendment A1) tests diversity at a fixed domain composition.
