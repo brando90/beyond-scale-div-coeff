@@ -98,3 +98,10 @@ The original P1/P2 regression is demoted to descriptive and reported with its kn
 partly address this); a small model / 50M tokens; n = 4 pairs.
 Outputs: `outputs_A1/` (mercury2 `/lfs/mercury2/0/brando9/bsdc_exp14_13Dec2026/outputs_A1`). Scheduler: `sched_A1.sh`
 (fully free GPUs only).
+
+## Execution note (14 Dec 2026, ~02:20 PT; no Exp 14 result existed)
+The first two A1 launches (high0_s0, low0_s0) crashed with CUDA OOM at step 0 on 16 GB A4000s. `train_eval.py` now uses
+gradient accumulation (`--micro_bs 16`): same 64-row batch, same data RNG stream, micro-batch losses weighted by rows/64,
+so each optimizer step matches the full-batch step up to floating-point summation order. Eval chunks go from 32 to 16
+windows. The design, budget, and decision rule are unchanged. Scheduling moved to `sched_A1v2.sh` (mercury2 + skampere3,
+fully free GPUs only; shared /dfs claims; outputs at `/dfs/scratch1/brando9/bsdc_exp14_13Dec2026/outputs_A1`).

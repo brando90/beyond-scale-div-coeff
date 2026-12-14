@@ -12,6 +12,7 @@ P.add_argument("--ctx", type=int, default=512); P.add_argument("--lr", type=floa
 P.add_argument("--warmup", type=int, default=100); P.add_argument("--n_layer", type=int, default=6)
 P.add_argument("--n_embd", type=int, default=512); P.add_argument("--n_head", type=int, default=8)
 P.add_argument("--max_steps", type=int, default=None)
+P.add_argument("--micro_bs", type=int, default=16)  # grad accumulation: same effective batch (bs), fits 16 GB GPUs
 P.add_argument("--uspto_bin", type=str, default=None); P.add_argument("--pubmed_bin", type=str, default=None); P.add_argument("--tag", type=str, default=None)
 a = P.parse_args()
 tag = (a.tag or f"p{int(round(a.p_pubmed*100)):03d}") + f"_s{a.seed}"
@@ -45,10 +46,14 @@ model.train(); t0 = time.time(); frac = []; log = []
 for s in range(steps):
     for g in opt.param_groups: g["lr"] = lr_at(s)
     x, y, f = batch(); frac.append(f)
-    with torch.autocast(dev, dtype=torch.bfloat16):
-        logits = model(input_ids=x).logits
-        loss = torch.nn.functional.cross_entropy(logits.float().view(-1, logits.size(-1)), y.reshape(-1))
-    opt.zero_grad(set_to_none=True); loss.backward()
+    opt.zero_grad(set_to_none=True); loss = 0.0
+    for c in range(0, a.bs, a.micro_bs):  # identical batch and math as one 64-row step; split only for memory
+        xc, yc = x[c:c + a.micro_bs], y[c:c + a.micro_bs]
+        with torch.autocast(dev, dtype=torch.bfloat16):
+            logits = model(input_ids=xc).logits
+            lc = torch.nn.functional.cross_entropy(logits.float().view(-1, logits.size(-1)), yc.reshape(-1)) * (len(xc) / a.bs)
+        lc.backward(); loss = loss + lc.detach()
+        del logits, lc
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
     if s % 100 == 0 or s == steps - 1:
         el = time.time() - t0; log.append((s, float(loss), el))
@@ -61,8 +66,8 @@ def eval_bin(path, max_windows=int(__import__("os").environ.get("EXP14_MAX_EVAL_
     n = (len(arr) - 1) // a.ctx
     if max_windows: n = min(n, max_windows)
     model.eval(); losses = []
-    for i in range(0, n, 32):
-        idx = range(i, min(n, i + 32))
+    for i in range(0, n, 16):
+        idx = range(i, min(n, i + 16))
         x = torch.stack([torch.from_numpy(arr[j*a.ctx : j*a.ctx + a.ctx + 1]) for j in idx]).to(dev)
         with torch.autocast(dev, dtype=torch.bfloat16):
             lg = model(input_ids=x[:, :-1]).logits.float()
