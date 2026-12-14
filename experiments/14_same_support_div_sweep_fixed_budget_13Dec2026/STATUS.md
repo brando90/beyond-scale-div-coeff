@@ -1,4 +1,18 @@
-# Exp 14 STATUS: as of Mon 14 Dec 2026, 02:42 PT (scheduled check, task DCAB-7)
+# Exp 14 STATUS: as of Mon 14 Dec 2026, 08:35 PT (scheduled check, task DCAB-7)
+
+## Summary
+**H1 (amendment A1) verdict: AMBIGUOUS — the pre-registered manipulation check failed.** See `results.md`.
+- Done: 8/8 primary runs, 4/4 primary Task2Vec, 10/10 sweep runs, 1/5 sweep Task2Vec (p=0.50).
+- Task2Vec gap div(HIGH) − div(LOW): d=0 −0.0193 (reversed), d=1 +0.0096 (needs ≥ 0.012 for both).
+- C4 Δ = CE(LOW) − CE(HIGH): mean −0.070, t_3 CI [−0.507, +0.367] (nominal), 2/4 > 0; WikiText +0.006.
+- P3 (descriptive): p=0.5 mixture − PubMed-only on C4 = −0.105 nats (seeds −0.063, −0.147).
+- Mega-QA: Gemini 4 Carbon High and Codex both AGREE with AMBIGUOUS; Claude unavailable (quota). Fixes applied.
+- Remaining: sweep Task2Vec p = 0, .25, .75, 1 (descriptive only). No claim was filed for them on /dfs as of 08:10 PT;
+  the skampere3 scheduler (PID 2728452) could not be checked directly because the shared SNAP reconnect cooldown
+  blocked a new skampere3 connection.
+
+---
+# Previous status (02:42 PT)
 
 ## Summary
 **No Exp 14 numbers exist yet. 0/8 primary runs and 0/4 Task2Vec checks are done.** H1 (amendment A1) verdict: PENDING.
