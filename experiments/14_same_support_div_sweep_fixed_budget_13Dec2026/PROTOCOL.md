@@ -63,3 +63,38 @@ exactly the rule above); per-run JSON plus per-window NLL `.npy` files in `outpu
   are unchanged.
 - `train_eval.py` was made device-agnostic (CPU fallback for a smoke test); training math is unchanged. A CPU smoke
   test on synthetic data passed (init CE ≈ ln 50257).
+
+## Amendment A1 (13–14 Dec 2026, ~00:15 PT): committed BEFORE any Exp 14 training run or Task2Vec value existed
+**Why.** Mega-QA (agy: Gemini 4 Carbon High + Claude Opus 5.5 High, independently; reviews in `qa/`) agreed the
+original P1 cannot identify a diversity effect. In a p-only sweep, div is a fixed concave function of p, so β just
+measures the curvature of CE in p, and ordinary data-mixing laws already predict convex CE(p) with no diversity mechanism.
+The VIF > 10 guard can't catch this (corr(div, p) ≈ 0 by symmetry). Both reviewers also flagged a degenerate 5-arm
+bootstrap (~10% singular resamples) and a mismatch: Task2Vec pools were mixed by document count, training by token fraction.
+No run had started (no free GPU), so the design is amended; the old sweep scheduler was stopped with zero jobs launched.
+
+**New primary design: fixed composition, manipulated diversity.** All primary arms train at p = 0.5 (token windows half
+USPTO, half PubMed), 50M training tokens, the same model and optimizer as above, on a matched number of *unique* tokens:
+7.5M per domain (15M total, ≈3.3 epochs).
+- **LOW_d**: in each domain, docs from randomly drawn k-means clusters (k = 16; sublinear TF-IDF over GPT-2 token ids →
+  TruncatedSVD-100 → MiniBatchKMeans, seed 0), starting with 2 clusters and adding random clusters until ≥ 7.5M tokens.
+  Draws d ∈ {0, 1} use disjoint clusters.
+- **HIGH_d**: in each domain, random docs from all clusters, truncated to 7.5M tokens.
+- 2 draws × 2 seeds × {LOW, HIGH} = 8 runs. Code: `prep_subsets.py`, `train_eval.py --tag/--uspto_bin/--pubmed_bin`.
+- **Task2Vec (manipulation check)**: the unmodified Exp 11 A2 pipeline on 10,240 decoded 512-token windows sampled from each
+  arm's own training stream (fixes the doc-vs-token mismatch).
+  **Manipulation passes iff div(HIGH_d) − div(LOW_d) ≥ 0.012 for both d** (0.012 = the PubMed−USPTO gap from Exp 13).
+
+**New decision rule** (Δ_ds = CE_C4(LOW_d, s) − CE_C4(HIGH_d, s); 4 pairs; t_3 95% CI):
+- **SUPPORTED** (more diversity → lower held-out CE at fixed domain composition and unique-token budget): the manipulation
+  passes, mean Δ > 0, 4/4 pairs > 0, the t_3 CI excludes 0, and mean Δ on WikiText-103 is > 0.
+- **NOT SUPPORTED**: the manipulation passes and either the t_3 CI upper bound < +0.02 nats (equivalence: no practically
+  relevant benefit) or mean Δ < 0 with a CI excluding 0.
+- **AMBIGUOUS**: the manipulation fails, or anything else.
+
+**Secondary (descriptive only; no diversity inference):** sweep p ∈ {0, .25, .5, .75, 1} × 2 seeds (p = .10/.90 dropped),
+which replicates the Exp 13 mixture advantage at small scale (P3), plus token-window Task2Vec per sweep arm.
+The original P1/P2 regression is demoted to descriptive and reported with its known non-identifiability.
+**Known caveats:** one domain pair; LOW vs HIGH also differ in which topics they cover (two disjoint random cluster draws
+partly address this); a small model / 50M tokens; n = 4 pairs.
+Outputs: `outputs_A1/` (mercury2 `/lfs/mercury2/0/brando9/bsdc_exp14_13Dec2026/outputs_A1`). Scheduler: `sched_A1.sh`
+(fully free GPUs only).

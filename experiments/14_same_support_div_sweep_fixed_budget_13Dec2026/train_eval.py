@@ -12,14 +12,15 @@ P.add_argument("--ctx", type=int, default=512); P.add_argument("--lr", type=floa
 P.add_argument("--warmup", type=int, default=100); P.add_argument("--n_layer", type=int, default=6)
 P.add_argument("--n_embd", type=int, default=512); P.add_argument("--n_head", type=int, default=8)
 P.add_argument("--max_steps", type=int, default=None)
+P.add_argument("--uspto_bin", type=str, default=None); P.add_argument("--pubmed_bin", type=str, default=None); P.add_argument("--tag", type=str, default=None)
 a = P.parse_args()
-tag = f"p{int(round(a.p_pubmed*100)):03d}_s{a.seed}"
+tag = (a.tag or f"p{int(round(a.p_pubmed*100)):03d}") + f"_s{a.seed}"
 a.out.mkdir(parents=True, exist_ok=True)
 if (a.out / f"{tag}.json").exists(): print("exists, skip", tag); raise SystemExit
 torch.manual_seed(a.seed); rng = np.random.default_rng(1000 + a.seed)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
-U = np.memmap(a.data / "uspto_train.bin", dtype=np.uint16, mode="r")
-M = np.memmap(a.data / "pubmed_train.bin", dtype=np.uint16, mode="r")
+U = np.memmap(a.uspto_bin or a.data / "uspto_train.bin", dtype=np.uint16, mode="r")
+M = np.memmap(a.pubmed_bin or a.data / "pubmed_train.bin", dtype=np.uint16, mode="r")
 def batch():
     src = rng.random(a.bs) < a.p_pubmed
     rows = []
