@@ -1,0 +1,15 @@
+{
+ "confirmed": false,
+ "refuted": false,
+ "verdict": "INCONCLUSIVE",
+ "criteria": {
+  "A1 clean gpt2_8 c4 CI<0": true,
+  "A1 clean gpt2_8 owt2 CI<0": true,
+  "A1 clean all15 c4 CI<0": true,
+  "A1 clean all15 owt2 CI<0": true,
+  "A2 gpt2_8 c4 Mix-bestsingle CI<0": true,
+  "A2 gpt2_8 owt2 Mix-bestsingle CI<0": true,
+  "A2 gpt2_8 c4 PubMed-USPTO CI<0": false,
+  "A2 gpt2_8 owt2 PubMed-USPTO CI<0": true
+ }
+}
