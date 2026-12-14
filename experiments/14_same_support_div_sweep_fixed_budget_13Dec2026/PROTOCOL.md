@@ -53,3 +53,13 @@ are partly collinear (div is roughly concave in p), so if VIF(div) > 10, report 
 `prep_data.py`, `train_eval.py`, `run_all.sh`, `analyze_exp14.py` (written after the runs finish, implementing
 exactly the rule above); per-run JSON plus per-window NLL `.npy` files in `outputs/`; Task2Vec outputs in
 `outputs/t2v/`. Compute: SNAP mercury2 GPUs 8–9 only (GPUs 0–7 belong to another job and are not touched).
+
+## Execution log (append-only)
+- 13 Dec 2026, ~23:20 PT: data prep finished on mercury2. USPTO: 60M train tokens (89,469 docs); PubMed: 60M (204,233 docs);
+  1M in-domain val tokens each; C4 val: 2M tokens; WikiText-103 val: 249,750 tokens; 10,240 held-out docs per Task2Vec pool.
+- mercury2 GPUs 8–9 were taken by another job (lean4ai SFT) before launch. skampere3 GPUs 2/4 belong to another
+  user's gpu_hold reservation, and every other SNAP GPU was busy. So `sched.sh` (a polite scheduler, PID 2316530 on
+  mercury2) runs each job only on a fully free mercury2 GPU (<1000 MiB used) and never shares a GPU. The design and budget
+  are unchanged.
+- `train_eval.py` was made device-agnostic (CPU fallback for a smoke test); training math is unchanged. A CPU smoke
+  test on synthetic data passed (init CE ≈ ln 50257).

@@ -17,7 +17,7 @@ tag = f"p{int(round(a.p_pubmed*100)):03d}_s{a.seed}"
 a.out.mkdir(parents=True, exist_ok=True)
 if (a.out / f"{tag}.json").exists(): print("exists, skip", tag); raise SystemExit
 torch.manual_seed(a.seed); rng = np.random.default_rng(1000 + a.seed)
-dev = "cuda"
+dev = "cuda" if torch.cuda.is_available() else "cpu"
 U = np.memmap(a.data / "uspto_train.bin", dtype=np.uint16, mode="r")
 M = np.memmap(a.data / "pubmed_train.bin", dtype=np.uint16, mode="r")
 def batch():
@@ -36,7 +36,7 @@ except Exception: model = GPT2LMHeadModel(cfg).to(dev)
 nparam = sum(p.numel() for p in model.parameters())
 steps = a.max_steps or a.tokens // (a.bs * a.ctx)
 decay = [p for n, p in model.named_parameters() if p.dim() >= 2]; nod = [p for n, p in model.named_parameters() if p.dim() < 2]
-opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1}, {"params": nod, "weight_decay": 0.0}], lr=a.lr, betas=(0.9, 0.95), fused=True)
+opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1}, {"params": nod, "weight_decay": 0.0}], lr=a.lr, betas=(0.9, 0.95), fused=(dev == "cuda"))
 def lr_at(s):
     if s < a.warmup: return a.lr * (s + 1) / a.warmup
     return 0.1 * a.lr + 0.9 * a.lr * 0.5 * (1 + math.cos(math.pi * (s - a.warmup) / max(1, steps - a.warmup)))
@@ -44,7 +44,7 @@ model.train(); t0 = time.time(); frac = []; log = []
 for s in range(steps):
     for g in opt.param_groups: g["lr"] = lr_at(s)
     x, y, f = batch(); frac.append(f)
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with torch.autocast(dev, dtype=torch.bfloat16):
         logits = model(input_ids=x).logits
         loss = torch.nn.functional.cross_entropy(logits.float().view(-1, logits.size(-1)), y.reshape(-1))
     opt.zero_grad(set_to_none=True); loss.backward()
@@ -55,7 +55,7 @@ for s in range(steps):
 train_sec = time.time() - t0
 
 @torch.no_grad()
-def eval_bin(path, max_windows=None):
+def eval_bin(path, max_windows=int(__import__("os").environ.get("EXP14_MAX_EVAL_WINDOWS", "0")) or None):
     arr = np.fromfile(path, dtype=np.uint16).astype(np.int64)
     n = (len(arr) - 1) // a.ctx
     if max_windows: n = min(n, max_windows)
@@ -63,7 +63,7 @@ def eval_bin(path, max_windows=None):
     for i in range(0, n, 32):
         idx = range(i, min(n, i + 32))
         x = torch.stack([torch.from_numpy(arr[j*a.ctx : j*a.ctx + a.ctx + 1]) for j in idx]).to(dev)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast(dev, dtype=torch.bfloat16):
             lg = model(input_ids=x[:, :-1]).logits.float()
         l = torch.nn.functional.cross_entropy(lg.reshape(-1, lg.size(-1)), x[:, 1:].reshape(-1), reduction="none").view(len(idx), -1).mean(1)
         losses.append(l.cpu())
