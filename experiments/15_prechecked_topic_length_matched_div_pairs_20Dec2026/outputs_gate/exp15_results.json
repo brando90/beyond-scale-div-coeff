@@ -1,0 +1,9 @@
+{
+ "gate": {
+  "passed_pairs": [],
+  "n_passed": 0,
+  "train": false
+ },
+ "pairs": {},
+ "decision": "AMBIGUOUS (manipulation gate failed: 0 of 6 pairs passed, need >= 4)"
+}

@@ -1,0 +1,279 @@
+{
+ "pairs": {
+  "0": {
+   "screen": {
+    "div_low": 0.17571944624772734,
+    "div_high": 0.16804098031731798,
+    "gap": -0.007678465930409356,
+    "se_gap": 0.0006789847492650307,
+    "gap_ci95": [
+     -0.009009276038968816,
+     -0.006347655821849896
+    ]
+   },
+   "confirm": {
+    "div_low": 0.1754580667072193,
+    "div_high": 0.1673385587100848,
+    "gap": -0.008119507997134512,
+    "se_gap": 0.0007209121482179053,
+    "gap_ci95": [
+     -0.009532495807641607,
+     -0.006706520186627417
+    ]
+   },
+   "balance": {
+    "uspto": {
+     "js_cluster_bits": 0.00012418241356931597,
+     "smd_log_len": 0.05996443755084603,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    },
+    "pubmed": {
+     "js_cluster_bits": 1.296617422268982e-05,
+     "smd_log_len": 0.030388489089496748,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    }
+   },
+   "checks": {
+    "screen_gap>=0.012": false,
+    "confirm_gap>=0.012": false,
+    "confirm_gap_ci_low>0": false,
+    "js<=0.02": true,
+    "|smd|<=0.10": true,
+    "tokens_exact": true
+   },
+   "passes": false
+  },
+  "1": {
+   "screen": {
+    "div_low": 0.1770532629783458,
+    "div_high": 0.16608321881982213,
+    "gap": -0.010970044158523679,
+    "se_gap": 0.0007073175498516943,
+    "gap_ci95": [
+     -0.012356386556233,
+     -0.009583701760814358
+    ]
+   },
+   "confirm": {
+    "div_low": 0.17575612529606469,
+    "div_high": 0.1675035565181766,
+    "gap": -0.008252568777888075,
+    "se_gap": 0.0008608037331975151,
+    "gap_ci95": [
+     -0.009939744094955206,
+     -0.006565393460820946
+    ]
+   },
+   "balance": {
+    "uspto": {
+     "js_cluster_bits": 0.00014242829170327265,
+     "smd_log_len": 0.06687075091116577,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    },
+    "pubmed": {
+     "js_cluster_bits": 2.176377695221703e-05,
+     "smd_log_len": 0.03619602690879968,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    }
+   },
+   "checks": {
+    "screen_gap>=0.012": false,
+    "confirm_gap>=0.012": false,
+    "confirm_gap_ci_low>0": false,
+    "js<=0.02": true,
+    "|smd|<=0.10": true,
+    "tokens_exact": true
+   },
+   "passes": false
+  },
+  "2": {
+   "screen": {
+    "div_low": 0.177445359376962,
+    "div_high": 0.16743214532176778,
+    "gap": -0.010013214055194203,
+    "se_gap": 0.0008831250194373989,
+    "gap_ci95": [
+     -0.011744139093291504,
+     -0.008282289017096902
+    ]
+   },
+   "confirm": {
+    "div_low": 0.175873721854234,
+    "div_high": 0.16708994532375085,
+    "gap": -0.00878377653048315,
+    "se_gap": 0.0006348375953983117,
+    "gap_ci95": [
+     -0.010028058217463841,
+     -0.00753949484350246
+    ]
+   },
+   "balance": {
+    "uspto": {
+     "js_cluster_bits": 0.00019545435033863155,
+     "smd_log_len": 0.06388113322875778,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    },
+    "pubmed": {
+     "js_cluster_bits": 2.0810714352010662e-05,
+     "smd_log_len": 0.03625843714316479,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    }
+   },
+   "checks": {
+    "screen_gap>=0.012": false,
+    "confirm_gap>=0.012": false,
+    "confirm_gap_ci_low>0": false,
+    "js<=0.02": true,
+    "|smd|<=0.10": true,
+    "tokens_exact": true
+   },
+   "passes": false
+  },
+  "3": {
+   "screen": {
+    "div_low": 0.1763419292206764,
+    "div_high": 0.16685981549270873,
+    "gap": -0.009482113727967673,
+    "se_gap": 0.0007534331260550973,
+    "gap_ci95": [
+     -0.010958842655035663,
+     -0.008005384800899682
+    ]
+   },
+   "confirm": {
+    "div_low": 0.17579675182057258,
+    "div_high": 0.16726190433738689,
+    "gap": -0.008534847483185698,
+    "se_gap": 0.0007858997760646804,
+    "gap_ci95": [
+     -0.010075211044272472,
+     -0.006994483922098924
+    ]
+   },
+   "balance": {
+    "uspto": {
+     "js_cluster_bits": 0.00012097034599971881,
+     "smd_log_len": 0.06266155888609207,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    },
+    "pubmed": {
+     "js_cluster_bits": 1.8635525986387123e-05,
+     "smd_log_len": 0.02966390271097895,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    }
+   },
+   "checks": {
+    "screen_gap>=0.012": false,
+    "confirm_gap>=0.012": false,
+    "confirm_gap_ci_low>0": false,
+    "js<=0.02": true,
+    "|smd|<=0.10": true,
+    "tokens_exact": true
+   },
+   "passes": false
+  },
+  "4": {
+   "screen": {
+    "div_low": 0.1764119244016762,
+    "div_high": 0.16724152964411362,
+    "gap": -0.009170394757562567,
+    "se_gap": 0.0010958079443504508,
+    "gap_ci95": [
+     -0.011318178328489449,
+     -0.007022611186635683
+    ]
+   },
+   "confirm": {
+    "div_low": 0.1764642814430561,
+    "div_high": 0.1676518295186794,
+    "gap": -0.008812451924376685,
+    "se_gap": 0.001257713881445814,
+    "gap_ci95": [
+     -0.01127757113201048,
+     -0.00634733271674289
+    ]
+   },
+   "balance": {
+    "uspto": {
+     "js_cluster_bits": 6.0715316117044464e-05,
+     "smd_log_len": 0.06677324868035008,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    },
+    "pubmed": {
+     "js_cluster_bits": 1.6413771703782643e-05,
+     "smd_log_len": 0.036130606204700266,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    }
+   },
+   "checks": {
+    "screen_gap>=0.012": false,
+    "confirm_gap>=0.012": false,
+    "confirm_gap_ci_low>0": false,
+    "js<=0.02": true,
+    "|smd|<=0.10": true,
+    "tokens_exact": true
+   },
+   "passes": false
+  },
+  "5": {
+   "screen": {
+    "div_low": 0.17620190517849166,
+    "div_high": 0.1673272015337021,
+    "gap": -0.008874703644789567,
+    "se_gap": 0.0007815692714033021,
+    "gap_ci95": [
+     -0.01040657941674004,
+     -0.007342827872839094
+    ]
+   },
+   "confirm": {
+    "div_low": 0.17668454530276517,
+    "div_high": 0.1677348840501981,
+    "gap": -0.008949661252567076,
+    "se_gap": 0.0006513788582405804,
+    "gap_ci95": [
+     -0.010226363814718614,
+     -0.007672958690415539
+    ]
+   },
+   "balance": {
+    "uspto": {
+     "js_cluster_bits": 7.445115733678667e-05,
+     "smd_log_len": 0.06389754612452697,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    },
+    "pubmed": {
+     "js_cluster_bits": 1.9722271516888737e-05,
+     "smd_log_len": 0.0372896877335769,
+     "tokens_low": 4800000,
+     "tokens_high": 4800000
+    }
+   },
+   "checks": {
+    "screen_gap>=0.012": false,
+    "confirm_gap>=0.012": false,
+    "confirm_gap_ci_low>0": false,
+    "js<=0.02": true,
+    "|smd|<=0.10": true,
+    "tokens_exact": true
+   },
+   "passes": false
+  }
+ },
+ "rule": "Exp 15 pre-training gate (PROTOCOL.md). Reads Task2Vec screening + confirmation outputs and pair metadata.\nPair j passes iff ALL of:\n  (1) screening gap   div_s(HIGH_j) - div_s(LOW_j) >= 0.012   (window seed 7, probe seed 42)\n  (2) confirmation gap div_c(HIGH_j) - div_c(LOW_j) >= 0.012  (window seed 1007, probe seed 1042)\n  (3) confirmation two-sided 95% CI of the gap, gap +/- 1.96*sqrt(se_jack_H^2 + se_jack_L^2), has lower bound > 0\n  (4) topic match: JS divergence (bits) of k=16 cluster-token shares <= 0.02 in each domain\n  (5) length match: |SMD| of log document length <= 0.10 in each domain\n  (6) both arms have exactly the registered unique-token count in each domain\nTrain the passing pairs iff at least 4 pass; otherwise do not train (AMBIGUOUS: manipulation gate failed).",
+ "passed_pairs": [],
+ "n_passed": 0,
+ "train": false,
+ "gate_complete": true
+}

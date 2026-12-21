@@ -1,0 +1,4 @@
+{
+ "pairs": {},
+ "decision": "AMBIGUOUS (manipulation gate failed: 0 of 6 pairs passed, need >= 4)"
+}

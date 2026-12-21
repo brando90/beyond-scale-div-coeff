@@ -1,0 +1,30 @@
+{
+  "corpus": "low0",
+  "seed": 42,
+  "num_batches": 20,
+  "batch_size": 512,
+  "task2vec": {
+    "name": "low0",
+    "n_batches": 20,
+    "n_pairs": 190,
+    "mean": 0.17571944624772734,
+    "se_jack": 0.00037300737675098405,
+    "ci_jack_low": 0.1749387328357158,
+    "ci_jack_high": 0.1765001596597389,
+    "se_boot": 0.0003506112359312341,
+    "ci_boot_low": 0.1750525441679107,
+    "ci_boot_high": 0.17638596820220537,
+    "pair_std": 0.001370043232284727
+  },
+  "task2vec_final_loss_mean": 3.536468040943146,
+  "timing_sec": {
+    "tokenize": 1.7426540851593018,
+    "task2vec_head_ft": 1151.0607521533966,
+    "task2vec_mc_fisher": 265.45369815826416,
+    "task2vec_pdist": 0.08130049705505371,
+    "task2vec_total": 1418.3384048938751
+  },
+  "vram_mb": {
+    "task2vec_peak": 3784.5615234375
+  }
+}
