@@ -1,0 +1,31 @@
+%% title: Exact Token-Embedding (wte) Support Anatomy of GPT-2 Task2Vec and Root Cause of Exp 14--15 Inversion (12-28-2026)
+%% result-date: 12-28-2026
+%% result-time: 16:30
+%% experiment: 16_task2vec_wte_support_anatomy_and_exp15_inversion_start_28Dec2026
+%% headline: All wte rows supply 94.9--96.7\% of GPT-2 Task2Vec (70.6--76.0\% disjoint XOR; f\_XOR r=0.9947, rho=1.0000) and 98.2--111.4\% of Exp 15's 6/6 reversal (81.0--91.2\% XOR); blocks-only drops UB below all real corpora (0.00747).
+
+\subsection*{Bottom line}
+Exact additive decomposition of normalized-Fisher cosine distance across $51$ GPT-2 Fisher analyses ($48$ unique matrix files, $P = 134{,}993$ coordinates; max identity error $9.16 \times 10^{-16}$) proves why Exp 15 inverted $6/6$ pairs and reveals the layer-wise mechanism of GPT-2 Task2Vec: (1) all rows of the sparse input token-embedding matrix \texttt{transformer.wte} ($50{,}257$ rows) account for \textbf{$94.9\%\text{--}96.7\%$} of full Task2Vec on all $11$ real corpora ($70.6\%\text{--}76.0\%$ strictly disjoint \texttt{wte} XOR, $18.3\%\text{--}23.7\%$ shared active \texttt{wte}, $1.5\%\text{--}1.8\%$ below-threshold; closed-form $f_{\mathrm{XOR}}$ gives $r=0.9947, \rho=1.0000$, MAE $0.0335$), while all $12$ Transformer blocks contribute only $3.3\%\text{--}5.1\%$; (2) full-pool SVD-100 centroid distance negatively correlates with within-length type-token ratio ($\mathrm{partial}\;r = -0.2406$ on $89{,}468$ USPTO docs, $-0.1783$ on $204{,}232$ PubMed docs; median-distance split gives higher near-centroid TTR in $285/320$ and $292/320$ strata), placing $+556.8$ more batch-pair input-token XOR into Exp 15's \texttt{LOW} arm, with all \texttt{wte} driving $98.2\%\text{--}111.4\%$ of the negative confirmation gap ($81.0\%\text{--}91.2\%$ disjoint XOR alone) while blocks move positively in $5/6$ folds (additive blocks $+0.000532, t_5=+2.81, p=0.038$; renormalized \texttt{blocks}-only $+0.000528, t_5=+2.28, p=0.072$); and (3) excluding \texttt{wte}/\texttt{wpe} (\texttt{blocks}-only) drops uniform random noise $\mathrm{UB}$ below every real corpus ($0.00747$ vs.\ $0.00894\text{--}0.01404$), while full Task2Vec's Mix-minus-USPTO gain arises from \texttt{wte} ($104.0\%$: $68.5\%$ XOR $+ 34.5\%$ shared active) rather than block curvature.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l r r@{}}
+\toprule
+Experiment / Scope & Metric & Value & Uncertainty / $p$ \\ \midrule
+Exp 11 A2 (11 real) & All \texttt{wte} / disjoint XOR / blocks & $94.9\text{--}96.7\%$ / $70.6\text{--}76.0\%$ / $3.3\text{--}5.1\%$ & \texttt{wte} shared: $18.3\text{--}23.7\%$ \\
+Exp 11 A2 (11 real) & $r(\text{T2V}, f_{\mathrm{XOR}})$ / $\rho$ & $+0.9947$ / $+1.0000$ & $p = 3.46 \times 10^{-10}$, MAE $0.0335$ \\
+Exp 11 A2 (\texttt{blocks}-only) & $\mathrm{UB}$ vs.\ real range & $0.00747$ vs.\ $0.00894\text{--}0.01404$ & $\mathrm{SE}=0.00009$ ($\mathrm{UB}$ lowest) \\
+Exp 14 A1 (5 arms) & $r(\text{input XOR}, \text{T2V})$ & $+0.9977$ & $p = 0.00013$ \\
+Exp 15 confirm (6 pairs) & All \texttt{wte} / XOR share of gap & $98.2\text{--}111.4\%$ / $81.0\text{--}91.2\%$ & blk add.\ $p=0.038$; only $p=0.072$ \\
+Full pools (USPTO / PubMed) & $\mathrm{partial}\;r(\text{disp}, \text{TTR}\mid\log L)$ & $-0.2406$ / $-0.1783$ & $285/320$ \& $292/320$ strata \\ \bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Direct Hessian anatomy covers GPT-2 (124M); Qwen2.5-0.5B's block-filter count ($P_{\mathrm{blk}} = 348{,}032$) is a structural explanation consistent with its $2.36\times$ mean scale ratio, without direct Qwen layer decomposition.
+  \item On \texttt{blocks}-only, uniformly interleaved \textsc{USPTO+PubMed} ($0.00951$) sits between \textsc{PubMed} ($0.00894$) and \textsc{USPTO} ($0.01014$).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Source record: \url{https://github.com/brando90/beyond-scale-div-coeff/blob/main/experiments/16_task2vec_wte_support_anatomy_and_exp15_inversion_start_28Dec2026/results.md}; Companion Google Doc: \url{https://docs.google.com/document/d/1xkrHND0Jw6Dhm1UG9X6zZlqwuYYkiQKDUgd9i9EI898/edit}; verified offline via \texttt{tests/test\_exp16\_wte\_anatomy.py} (8/8 pytest passing) and dual-family QA (\texttt{agy} + \texttt{codex}).
+\end{itemize}

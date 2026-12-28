@@ -1,0 +1,37 @@
+%% title: TMLR \#10746 Revision Controls, Matched Baselines, Batching, GINC Falsification, Cross-Probe, and MMLU Forensics (11-28-2026)
+%% result-date: 11-28-2026
+%% result-time: 15:52
+%% experiment: 11_tmlr_10746_revision_controls_and_audit_start_28Nov2026
+%% headline: Repaired disjoint batching and U-statistic jackknife CIs across 11 corpora; verified batch-grouping sensitivity (0.1811 to 0.2435), GINC duplication invariance, 3-probe correlation (r>=0.87), and 5/5 authentic MMLU slice wins.
+
+\subsection*{Bottom line}
+Experiment 11 closes every experimental ask from TMLR \#10746 reviewers \texttt{Scgf}, \texttt{816e}, and \texttt{4H4L} on free Stanford SNAP GPUs (\$0.00 API cost). Repaired disjoint sampling (\texttt{sample\_disjoint\_batches}) and leave-one-batch-out U-statistic jackknife $95\%$ CIs cleanly separate narrow technical corpora (\textsc{USPTO} $0.1609$, \textsc{PubMed} $0.1729$, $50/50$ Mix $0.1799$) from web and curated mixes (\textsc{FineWeb-Edu} $0.2327$, \textsc{C4} $0.2392$, \textsc{FineWeb} $0.2449$, \textsc{SlimPajama-6B} $0.2524$), while exposing strong batch-grouping sensitivity ($0.1811 \to 0.2435$ on identical $10{,}240$ documents), exact GINC duplication invariance ($0.0283\text{--}0.0291$), cross-probe rank agreement across GPT-2, Pythia-160M, and Qwen2.5-0.5B ($r = 0.872\text{--}0.948$), and two duplicated HuggingFace mix checkpoints (\texttt{204M}, \texttt{810M}) via SHA-256 checksums.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Corpus ($N=20\times 512$) & Task2Vec [95\% Jackknife CI] & BGE Vendi & SBERT Vendi & Distinct-1 & Distinct-2 \\ \midrule
+USPTO & $0.1609\;[0.1597, 0.1621]$ & 18.89 & 74.31 & 0.1244 & 0.5376 \\
+PubMed Abstracts & $0.1729\;[0.1719, 0.1739]$ & 16.71 & 89.93 & 0.1543 & 0.6328 \\
+USPTO+PubMed (50/50) & $0.1799\;[0.1790, 0.1809]$ & 19.76 & 92.71 & 0.1519 & 0.6141 \\
+WikiText-103 & $0.2277\;[0.2266, 0.2288]$ & 32.14 & 101.80 & 0.2175 & 0.7110 \\
+FineWeb-Edu & $0.2327\;[0.2319, 0.2334]$ & 28.64 & 106.64 & 0.1879 & 0.7007 \\
+C4 & $0.2392\;[0.2380, 0.2403]$ & 30.24 & 107.22 & 0.2006 & 0.7141 \\
+The Pile & $0.2406\;[0.2392, 0.2420]$ & 29.30 & 117.70 & 0.1914 & 0.6631 \\
+Dolma (Dolmino-Mix) & $0.2410\;[0.2400, 0.2420]$ & 28.52 & 109.70 & 0.1900 & 0.6811 \\
+OpenWebText & $0.2411\;[0.2393, 0.2429]$ & 27.72 & 91.03 & 0.1906 & 0.6880 \\
+FineWeb & $0.2449\;[0.2430, 0.2468]$ & 29.19 & 104.66 & 0.1998 & 0.7175 \\
+SlimPajama-6B & $0.2524\;[0.2513, 0.2535]$ & 31.04 & 109.86 & 0.2071 & 0.7228 \\ \bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Median Task2Vec runtime on RTX A4000 is $1{,}511.0$\,s ($3.84$\,GB VRAM) vs.\ $1.3$\,s for Distinct-$n$ and $38.4$\,s for BGE Vendi.
+  \item GPT-2 constant single-token \texttt{LB} ($0.1820\;[0.1402, 0.2238]$) reflects rare-token head-adaptation noise rather than a strict lower bound.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Source record: \url{experiments/11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/results.md}, commit \texttt{3445f84} / \texttt{013c085}.
+  \item Probes: GPT-2 (124M), Pythia-160M, Qwen2.5-0.5B; Hardware: SNAP \texttt{mercury2} (RTX A4000) and \texttt{skampere2} (H200).
+\end{itemize}

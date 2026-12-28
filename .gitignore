@@ -170,6 +170,8 @@ cython_debug/
 
 # Ignore Hugging Face model outputs and cache
 outputs/
+!experiments/16_task2vec_wte_support_anatomy_and_exp15_inversion_start_28Dec2026/outputs/
+!experiments/16_task2vec_wte_support_anatomy_and_exp15_inversion_start_28Dec2026/outputs/**
 runs/
 .cache/
 *.bin

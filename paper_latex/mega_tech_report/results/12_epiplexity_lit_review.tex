@@ -1,0 +1,27 @@
+%% title: Epiplexity Synthesis, Diversity Literature Audit, and Citation Repair (11-28-2026)
+%% result-date: 11-28-2026
+%% result-time: 17:12
+%% experiment: 12_epiplexity_and_diversity_lit_review_start_28Nov2026
+%% headline: Audited dmlr\_bib\_refs.bib, repaired 3 factual BibTeX bugs, integrated 14 missed verified papers (29/29 cited), and defined Track 1/2 Epiplexity roadmap (3-stage Mega QA PASS).
+
+\subsection*{Bottom line}
+Experiment 12 audited prior literature reviews against commit \texttt{3445f84}, repaired factual BibTeX discrepancies (\texttt{shumailov2024collapse}, \texttt{muennighoff2023scaling}, \texttt{kunstner2019fisher}), synthesized Finzi et al.\ (2026, \texttt{arXiv:2601.03220v2}) on epiplexity, and integrated 14 missed verified references (including Sam et al.\ 2025, Behnia et al.\ 2025, Stirling 2007, Leinster \& Cobbold 2012, Xu et al.\ 2020, and Jiang et al.\ 2024) into both TMLR and DMLR manuscripts under 3-stage Mega QA.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r l@{}}
+\toprule
+Audit Dimension & Count & Outcome \\ \midrule
+New/repaired citations verified in \texttt{.bbl} & 29 / 29 & 100\% cited; 0 undefined citations \\
+Missed relevant diversity/pretraining papers added & 14 & Integrated into Sec.\ 4 \& App.\ B \\
+TMLR vs.\ DMLR shared-file parity & 4 / 4 & Byte-identical SHA-256 \\ \bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Literature and roadmap synthesis only; empirical Epiplexity $\times$ Diversity plane (\texttt{Exp C1}) remains deferred to follow-up work.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Source record: \url{experiments/12_epiplexity_and_diversity_lit_review_start_28Nov2026/results.md}, commit \texttt{7aa9954}.
+\end{itemize}

@@ -1,0 +1,15 @@
+% Mega tech report: all results of this repo, one section per result, in chronological order (Rule 93).
+% Do not list results here by hand: build_mega_report.py regenerates mega_results.tex from results/*.tex.
+\documentclass[11pt]{article}
+\input{mega_preamble}
+\input{mega_meta}
+\title{Mega tech report: Experiments 11--16 in chronological order}
+\author{Brando Miranda}
+\date{Built \MegaBuilt\ ($\MegaCount$ results)}
+\begin{document}
+\maketitle
+\noindent Post-submission revision, causal-control, and mechanistic-anatomy results (Experiments 11--16) in the order they first landed on \texttt{main} (see root \texttt{README.md} for the complete ranked index covering Experiments 00--16). Each section is one file in
+\texttt{results/}; each experiment's \texttt{results.md} and Companion Google Doc remain the primary working record. Primary metrics are Task2Vec diversity (with $t_{N-1}$ batch-level jackknife CIs), held-out cross-entropy (CE, nats, lower is better), and exact additive layer shares; correlation metrics are secondary.
+\bigskip
+\input{mega_results}
+\end{document}

@@ -1,0 +1,634 @@
+{
+  "schema": "exp16_lex_v1",
+  "full_pool_svd_ttr": {
+    "uspto": {
+      "n_docs": 89468,
+      "r_disp_ttr": 0.18343858156903425,
+      "p_disp_ttr": 0.0,
+      "rho_disp_ttr": 0.09814141956055349,
+      "r_disp_loglen": -0.3297722959261387,
+      "r_ttr_loglen": -0.8814751887129532,
+      "partial_r_disp_ttr_given_loglen": -0.24056560099739357,
+      "partial_t_stat": -74.13189639241493,
+      "partial_p_val": 0.0,
+      "r_disp_z_raw_norm": 0.24841240048408508,
+      "r_z_raw_norm_ttr": -0.5247784892405013,
+      "strata_near_ttr_gt_far": 285,
+      "strata_total": 320
+    },
+    "pubmed": {
+      "n_docs": 204232,
+      "r_disp_ttr": -0.003069987468632562,
+      "p_disp_ttr": 0.16532452462774058,
+      "rho_disp_ttr": -0.032961303810555814,
+      "r_disp_loglen": -0.12354046456560244,
+      "r_ttr_loglen": -0.811686791919418,
+      "partial_r_disp_ttr_given_loglen": -0.17830029487576962,
+      "partial_t_stat": -81.8891207524222,
+      "partial_p_val": 0.0,
+      "r_disp_z_raw_norm": 0.46725302934646606,
+      "r_z_raw_norm_ttr": -0.4288547272100222,
+      "strata_near_ttr_gt_far": 292,
+      "strata_total": 320
+    }
+  },
+  "exp15_arms_4p8m": {
+    "uspto": {
+      "low0": {
+        "tokens": 4800000,
+        "n_docs": 7129,
+        "total_uniq_tokens": 31103,
+        "mean_doc_ttr": 0.43193188511915864,
+        "median_doc_ttr": 0.4224343675417661
+      },
+      "high0": {
+        "tokens": 4800000,
+        "n_docs": 7227,
+        "total_uniq_tokens": 29912,
+        "mean_doc_ttr": 0.4237832292801341,
+        "median_doc_ttr": 0.41058394160583944
+      },
+      "low1": {
+        "tokens": 4800000,
+        "n_docs": 7112,
+        "total_uniq_tokens": 31099,
+        "mean_doc_ttr": 0.43126945114205995,
+        "median_doc_ttr": 0.42269487832797903
+      },
+      "high1": {
+        "tokens": 4800000,
+        "n_docs": 7226,
+        "total_uniq_tokens": 29785,
+        "mean_doc_ttr": 0.4235812055389012,
+        "median_doc_ttr": 0.40952989659251343
+      },
+      "low2": {
+        "tokens": 4800000,
+        "n_docs": 7075,
+        "total_uniq_tokens": 31297,
+        "mean_doc_ttr": 0.43278304007224594,
+        "median_doc_ttr": 0.4243614931237721
+      },
+      "high2": {
+        "tokens": 4800000,
+        "n_docs": 7205,
+        "total_uniq_tokens": 29886,
+        "mean_doc_ttr": 0.4232153356484928,
+        "median_doc_ttr": 0.4091778202676864
+      },
+      "low3": {
+        "tokens": 4800000,
+        "n_docs": 7113,
+        "total_uniq_tokens": 31168,
+        "mean_doc_ttr": 0.4313624088411423,
+        "median_doc_ttr": 0.42245989304812837
+      },
+      "high3": {
+        "tokens": 4800000,
+        "n_docs": 7261,
+        "total_uniq_tokens": 29848,
+        "mean_doc_ttr": 0.4229303516310101,
+        "median_doc_ttr": 0.4098939929328622
+      },
+      "low4": {
+        "tokens": 4800000,
+        "n_docs": 7060,
+        "total_uniq_tokens": 31089,
+        "mean_doc_ttr": 0.4307199583593178,
+        "median_doc_ttr": 0.42243138634764255
+      },
+      "high4": {
+        "tokens": 4800000,
+        "n_docs": 7201,
+        "total_uniq_tokens": 29700,
+        "mean_doc_ttr": 0.421655398690597,
+        "median_doc_ttr": 0.408
+      },
+      "low5": {
+        "tokens": 4800000,
+        "n_docs": 7086,
+        "total_uniq_tokens": 31028,
+        "mean_doc_ttr": 0.43133346803458505,
+        "median_doc_ttr": 0.42196531791907516
+      },
+      "high5": {
+        "tokens": 4800000,
+        "n_docs": 7217,
+        "total_uniq_tokens": 29850,
+        "mean_doc_ttr": 0.4230611062371322,
+        "median_doc_ttr": 0.4100486223662885
+      }
+    },
+    "pubmed": {
+      "low0": {
+        "tokens": 4800000,
+        "n_docs": 16281,
+        "total_uniq_tokens": 34931,
+        "mean_doc_ttr": 0.5507203970376091,
+        "median_doc_ttr": 0.544891640866873
+      },
+      "high0": {
+        "tokens": 4800000,
+        "n_docs": 16402,
+        "total_uniq_tokens": 32319,
+        "mean_doc_ttr": 0.538157720132915,
+        "median_doc_ttr": 0.5315315315315315
+      },
+      "low1": {
+        "tokens": 4800000,
+        "n_docs": 16252,
+        "total_uniq_tokens": 34990,
+        "mean_doc_ttr": 0.5494635061482023,
+        "median_doc_ttr": 0.5431654676258992
+      },
+      "high1": {
+        "tokens": 4800000,
+        "n_docs": 16387,
+        "total_uniq_tokens": 32213,
+        "mean_doc_ttr": 0.5383703945273219,
+        "median_doc_ttr": 0.5300261096605744
+      },
+      "low2": {
+        "tokens": 4800000,
+        "n_docs": 16277,
+        "total_uniq_tokens": 35135,
+        "mean_doc_ttr": 0.5503703294604022,
+        "median_doc_ttr": 0.5441176470588235
+      },
+      "high2": {
+        "tokens": 4800000,
+        "n_docs": 16406,
+        "total_uniq_tokens": 32494,
+        "mean_doc_ttr": 0.5379404164915997,
+        "median_doc_ttr": 0.5307477438762356
+      },
+      "low3": {
+        "tokens": 4800000,
+        "n_docs": 16278,
+        "total_uniq_tokens": 35018,
+        "mean_doc_ttr": 0.5506989442720844,
+        "median_doc_ttr": 0.5436756461096677
+      },
+      "high3": {
+        "tokens": 4800000,
+        "n_docs": 16393,
+        "total_uniq_tokens": 32250,
+        "mean_doc_ttr": 0.5380096394387912,
+        "median_doc_ttr": 0.5304347826086957
+      },
+      "low4": {
+        "tokens": 4800000,
+        "n_docs": 16257,
+        "total_uniq_tokens": 34924,
+        "mean_doc_ttr": 0.5500718632558828,
+        "median_doc_ttr": 0.5441176470588235
+      },
+      "high4": {
+        "tokens": 4800000,
+        "n_docs": 16384,
+        "total_uniq_tokens": 32263,
+        "mean_doc_ttr": 0.5377763740539108,
+        "median_doc_ttr": 0.5301356178482776
+      },
+      "low5": {
+        "tokens": 4800000,
+        "n_docs": 16267,
+        "total_uniq_tokens": 35037,
+        "mean_doc_ttr": 0.5504962170474341,
+        "median_doc_ttr": 0.5449591280653951
+      },
+      "high5": {
+        "tokens": 4800000,
+        "n_docs": 16412,
+        "total_uniq_tokens": 32378,
+        "mean_doc_ttr": 0.5392333317764186,
+        "median_doc_ttr": 0.5323741007194245
+      }
+    }
+  },
+  "exp15_cache_128tok": {
+    "screen": {
+      "low0": {
+        "total_vocab": 27750,
+        "mean_batch_vocab": 9772.5,
+        "lex_xor_mean": 7347.063157894737,
+        "lex_both_mean": 6098.968421052631,
+        "analytic_lex_xor": 0.14318537511921497,
+        "distinct_1": 0.14911651611328125,
+        "distinct_2": 0.6283649114173229,
+        "unigram_entropy": 7.210141292650033,
+        "eot_per_window": 0.31279296875
+      },
+      "high0": {
+        "total_vocab": 26215,
+        "mean_batch_vocab": 9353.15,
+        "lex_xor_mean": 6832.3421052631575,
+        "lex_both_mean": 5936.978947368421,
+        "analytic_lex_xor": 0.13471813223899357,
+        "distinct_1": 0.14271774291992187,
+        "distinct_2": 0.6131866695374015,
+        "unigram_entropy": 7.212924494196054,
+        "eot_per_window": 0.31591796875
+      },
+      "low1": {
+        "total_vocab": 27788,
+        "mean_batch_vocab": 9754.3,
+        "lex_xor_mean": 7386.747368421053,
+        "lex_both_mean": 6060.926315789474,
+        "analytic_lex_xor": 0.1439008235313418,
+        "distinct_1": 0.14883880615234374,
+        "distinct_2": 0.6271668922244095,
+        "unigram_entropy": 7.203672405542582,
+        "eot_per_window": 0.30693359375
+      },
+      "high1": {
+        "total_vocab": 25962,
+        "mean_batch_vocab": 9296.25,
+        "lex_xor_mean": 6743.489473684211,
+        "lex_both_mean": 5924.505263157895,
+        "analytic_lex_xor": 0.13321593467874257,
+        "distinct_1": 0.14184951782226562,
+        "distinct_2": 0.6114688422736221,
+        "unigram_entropy": 7.2123467220866715,
+        "eot_per_window": 0.3044921875
+      },
+      "low2": {
+        "total_vocab": 27923,
+        "mean_batch_vocab": 9822.7,
+        "lex_xor_mean": 7412.873684210526,
+        "lex_both_mean": 6116.263157894737,
+        "analytic_lex_xor": 0.14425860983448185,
+        "distinct_1": 0.14988250732421876,
+        "distinct_2": 0.6289116326279528,
+        "unigram_entropy": 7.2106990383172445,
+        "eot_per_window": 0.30751953125
+      },
+      "high2": {
+        "total_vocab": 26074,
+        "mean_batch_vocab": 9335.1,
+        "lex_xor_mean": 6766.452631578947,
+        "lex_both_mean": 5951.873684210526,
+        "analytic_lex_xor": 0.13357286472675467,
+        "distinct_1": 0.14244232177734376,
+        "distinct_2": 0.6131443774606299,
+        "unigram_entropy": 7.220078119211308,
+        "eot_per_window": 0.30380859375
+      },
+      "low3": {
+        "total_vocab": 27814,
+        "mean_batch_vocab": 9780.0,
+        "lex_xor_mean": 7376.031578947369,
+        "lex_both_mean": 6091.984210526316,
+        "analytic_lex_xor": 0.14367859781508874,
+        "distinct_1": 0.14923095703125,
+        "distinct_2": 0.6288201279527558,
+        "unigram_entropy": 7.208816564381524,
+        "eot_per_window": 0.30537109375
+      },
+      "high3": {
+        "total_vocab": 26194,
+        "mean_batch_vocab": 9353.65,
+        "lex_xor_mean": 6796.773684210526,
+        "lex_both_mean": 5955.263157894737,
+        "analytic_lex_xor": 0.13408667252899417,
+        "distinct_1": 0.14272537231445312,
+        "distinct_2": 0.6129890501968505,
+        "unigram_entropy": 7.214888029562054,
+        "eot_per_window": 0.31455078125
+      },
+      "low4": {
+        "total_vocab": 27936,
+        "mean_batch_vocab": 9801.2,
+        "lex_xor_mean": 7403.6736842105265,
+        "lex_both_mean": 6099.363157894737,
+        "analytic_lex_xor": 0.14412907803416758,
+        "distinct_1": 0.149554443359375,
+        "distinct_2": 0.629296875,
+        "unigram_entropy": 7.213919204699027,
+        "eot_per_window": 0.31435546875
+      },
+      "high4": {
+        "total_vocab": 26019,
+        "mean_batch_vocab": 9301.4,
+        "lex_xor_mean": 6755.663157894737,
+        "lex_both_mean": 5923.5684210526315,
+        "analytic_lex_xor": 0.13342557014354745,
+        "distinct_1": 0.1419281005859375,
+        "distinct_2": 0.6103061946358268,
+        "unigram_entropy": 7.204950117975516,
+        "eot_per_window": 0.3095703125
+      },
+      "low5": {
+        "total_vocab": 27636,
+        "mean_batch_vocab": 9770.65,
+        "lex_xor_mean": 7342.668421052632,
+        "lex_both_mean": 6099.315789473684,
+        "analytic_lex_xor": 0.14311149982479163,
+        "distinct_1": 0.14908828735351562,
+        "distinct_2": 0.627876630167323,
+        "unigram_entropy": 7.206540088412202,
+        "eot_per_window": 0.31748046875
+      },
+      "high5": {
+        "total_vocab": 26270,
+        "mean_batch_vocab": 9360.5,
+        "lex_xor_mean": 6823.631578947368,
+        "lex_both_mean": 5948.684210526316,
+        "analytic_lex_xor": 0.13455396288606725,
+        "distinct_1": 0.14282989501953125,
+        "distinct_2": 0.6136980191929133,
+        "unigram_entropy": 7.2181860120299275,
+        "eot_per_window": 0.310546875
+      }
+    },
+    "confirm": {
+      "low0": {
+        "total_vocab": 27772,
+        "mean_batch_vocab": 9783.3,
+        "lex_xor_mean": 7361.357894736842,
+        "lex_both_mean": 6102.621052631579,
+        "analytic_lex_xor": 0.14341890292677892,
+        "distinct_1": 0.14928131103515624,
+        "distinct_2": 0.6290246678149606,
+        "unigram_entropy": 7.210618595252049,
+        "eot_per_window": 0.30712890625
+      },
+      "high0": {
+        "total_vocab": 26231,
+        "mean_batch_vocab": 9354.4,
+        "lex_xor_mean": 6834.8105263157895,
+        "lex_both_mean": 5936.994736842105,
+        "analytic_lex_xor": 0.13476022387223716,
+        "distinct_1": 0.14273681640625,
+        "distinct_2": 0.6134042814960631,
+        "unigram_entropy": 7.219136782687182,
+        "eot_per_window": 0.3091796875
+      },
+      "low1": {
+        "total_vocab": 27805,
+        "mean_batch_vocab": 9767.65,
+        "lex_xor_mean": 7325.468421052631,
+        "lex_both_mean": 6104.9157894736845,
+        "analytic_lex_xor": 0.14281634812474397,
+        "distinct_1": 0.14904251098632812,
+        "distinct_2": 0.6288332000492126,
+        "unigram_entropy": 7.209135051581725,
+        "eot_per_window": 0.31162109375
+      },
+      "high1": {
+        "total_vocab": 26048,
+        "mean_batch_vocab": 9342.25,
+        "lex_xor_mean": 6782.405263157894,
+        "lex_both_mean": 5951.047368421053,
+        "analytic_lex_xor": 0.13384671863358164,
+        "distinct_1": 0.14255142211914062,
+        "distinct_2": 0.6131536048228345,
+        "unigram_entropy": 7.213813157916279,
+        "eot_per_window": 0.31357421875
+      },
+      "low2": {
+        "total_vocab": 27771,
+        "mean_batch_vocab": 9817.85,
+        "lex_xor_mean": 7365.131578947368,
+        "lex_both_mean": 6135.284210526316,
+        "analytic_lex_xor": 0.14343623979187536,
+        "distinct_1": 0.14980850219726563,
+        "distinct_2": 0.6301088828740157,
+        "unigram_entropy": 7.21457985181153,
+        "eot_per_window": 0.30380859375
+      },
+      "high2": {
+        "total_vocab": 26049,
+        "mean_batch_vocab": 9324.5,
+        "lex_xor_mean": 6773.505263157895,
+        "lex_both_mean": 5937.747368421053,
+        "analytic_lex_xor": 0.1337121146791936,
+        "distinct_1": 0.14228057861328125,
+        "distinct_2": 0.6114580770177166,
+        "unigram_entropy": 7.2147348087624055,
+        "eot_per_window": 0.30986328125
+      },
+      "low3": {
+        "total_vocab": 27761,
+        "mean_batch_vocab": 9771.7,
+        "lex_xor_mean": 7356.8421052631575,
+        "lex_both_mean": 6093.278947368421,
+        "analytic_lex_xor": 0.14335658185726974,
+        "distinct_1": 0.14910430908203126,
+        "distinct_2": 0.6284556471456691,
+        "unigram_entropy": 7.208617209597664,
+        "eot_per_window": 0.30576171875
+      },
+      "high3": {
+        "total_vocab": 26148,
+        "mean_batch_vocab": 9366.2,
+        "lex_xor_mean": 6825.073684210526,
+        "lex_both_mean": 5953.663157894737,
+        "analytic_lex_xor": 0.13457196666075838,
+        "distinct_1": 0.1429168701171875,
+        "distinct_2": 0.6134581077755905,
+        "unigram_entropy": 7.214843520381717,
+        "eot_per_window": 0.30927734375
+      },
+      "low4": {
+        "total_vocab": 27697,
+        "mean_batch_vocab": 9802.05,
+        "lex_xor_mean": 7362.805263157895,
+        "lex_both_mean": 6120.647368421052,
+        "analytic_lex_xor": 0.14341787311154647,
+        "distinct_1": 0.14956741333007811,
+        "distinct_2": 0.629564468503937,
+        "unigram_entropy": 7.2133302691651,
+        "eot_per_window": 0.311328125
+      },
+      "high4": {
+        "total_vocab": 26072,
+        "mean_batch_vocab": 9331.65,
+        "lex_xor_mean": 6778.952631578947,
+        "lex_both_mean": 5942.1736842105265,
+        "analytic_lex_xor": 0.13379941478383697,
+        "distinct_1": 0.14238967895507812,
+        "distinct_2": 0.6128583292322834,
+        "unigram_entropy": 7.2165292285573175,
+        "eot_per_window": 0.31279296875
+      },
+      "low5": {
+        "total_vocab": 27885,
+        "mean_batch_vocab": 9805.3,
+        "lex_xor_mean": 7390.936842105263,
+        "lex_both_mean": 6109.831578947368,
+        "analytic_lex_xor": 0.14390214459876363,
+        "distinct_1": 0.14961700439453124,
+        "distinct_2": 0.6287709153543306,
+        "unigram_entropy": 7.212525066145693,
+        "eot_per_window": 0.3080078125
+      },
+      "high5": {
+        "total_vocab": 26275,
+        "mean_batch_vocab": 9377.95,
+        "lex_xor_mean": 6827.057894736842,
+        "lex_both_mean": 5964.421052631579,
+        "analytic_lex_xor": 0.13459154971081524,
+        "distinct_1": 0.14309616088867189,
+        "distinct_2": 0.6143593134842519,
+        "unigram_entropy": 7.21956014798957,
+        "eot_per_window": 0.31142578125
+      }
+    }
+  },
+  "exp15_input_vs_fisher_overlap_confirm": {
+    "low0": {
+      "mean_input_vocab": 9783.3,
+      "mean_fisher_gt1e8": 10260.45,
+      "mean_overlap": 9225.25,
+      "overlap_pct_of_fisher": 89.91077389393251,
+      "mean_mc_output_only": 1035.2,
+      "mean_input_only": 558.05
+    },
+    "high0": {
+      "mean_input_vocab": 9354.4,
+      "mean_fisher_gt1e8": 9834.9,
+      "mean_overlap": 8829.9,
+      "overlap_pct_of_fisher": 89.78128908275632,
+      "mean_mc_output_only": 1005.0,
+      "mean_input_only": 524.5
+    },
+    "low1": {
+      "mean_input_vocab": 9767.65,
+      "mean_fisher_gt1e8": 10261.7,
+      "mean_overlap": 9213.85,
+      "overlap_pct_of_fisher": 89.7887289630373,
+      "mean_mc_output_only": 1047.85,
+      "mean_input_only": 553.8
+    },
+    "high1": {
+      "mean_input_vocab": 9342.25,
+      "mean_fisher_gt1e8": 9828.1,
+      "mean_overlap": 8822.1,
+      "overlap_pct_of_fisher": 89.76404391489707,
+      "mean_mc_output_only": 1006.0,
+      "mean_input_only": 520.15
+    },
+    "low2": {
+      "mean_input_vocab": 9817.85,
+      "mean_fisher_gt1e8": 10305.05,
+      "mean_overlap": 9262.0,
+      "overlap_pct_of_fisher": 89.87826356980317,
+      "mean_mc_output_only": 1043.05,
+      "mean_input_only": 555.85
+    },
+    "high2": {
+      "mean_input_vocab": 9324.5,
+      "mean_fisher_gt1e8": 9797.45,
+      "mean_overlap": 8809.4,
+      "overlap_pct_of_fisher": 89.91523304533322,
+      "mean_mc_output_only": 988.05,
+      "mean_input_only": 515.1
+    },
+    "low3": {
+      "mean_input_vocab": 9771.7,
+      "mean_fisher_gt1e8": 10256.15,
+      "mean_overlap": 9219.45,
+      "overlap_pct_of_fisher": 89.89191850743214,
+      "mean_mc_output_only": 1036.7,
+      "mean_input_only": 552.25
+    },
+    "high3": {
+      "mean_input_vocab": 9366.2,
+      "mean_fisher_gt1e8": 9847.65,
+      "mean_overlap": 8848.85,
+      "overlap_pct_of_fisher": 89.85747868780877,
+      "mean_mc_output_only": 998.8,
+      "mean_input_only": 517.35
+    },
+    "low4": {
+      "mean_input_vocab": 9802.05,
+      "mean_fisher_gt1e8": 10300.7,
+      "mean_overlap": 9254.8,
+      "overlap_pct_of_fisher": 89.8463211238071,
+      "mean_mc_output_only": 1045.9,
+      "mean_input_only": 547.25
+    },
+    "high4": {
+      "mean_input_vocab": 9331.65,
+      "mean_fisher_gt1e8": 9815.3,
+      "mean_overlap": 8817.55,
+      "overlap_pct_of_fisher": 89.83474779171293,
+      "mean_mc_output_only": 997.75,
+      "mean_input_only": 514.1
+    },
+    "low5": {
+      "mean_input_vocab": 9805.3,
+      "mean_fisher_gt1e8": 10300.65,
+      "mean_overlap": 9253.35,
+      "overlap_pct_of_fisher": 89.8326804619126,
+      "mean_mc_output_only": 1047.3,
+      "mean_input_only": 551.95
+    },
+    "high5": {
+      "mean_input_vocab": 9377.95,
+      "mean_fisher_gt1e8": 9876.6,
+      "mean_overlap": 8865.55,
+      "overlap_pct_of_fisher": 89.76317761172872,
+      "mean_mc_output_only": 1011.05,
+      "mean_input_only": 512.4
+    }
+  },
+  "exp14_cache_128tok": {
+    "low0": {
+      "total_vocab": 30155,
+      "mean_batch_vocab": 10242.55,
+      "lex_xor_mean": 8042.531578947369,
+      "lex_both_mean": 6221.284210526316,
+      "analytic_lex_xor": 0.15446156471177008,
+      "distinct_1": 0.15628890991210936,
+      "distinct_2": 0.639515409694882,
+      "unigram_entropy": 7.226634292861331,
+      "eot_per_window": 0.3482421875
+    },
+    "high0": {
+      "total_vocab": 27291,
+      "mean_batch_vocab": 9623.2,
+      "lex_xor_mean": 7147.631578947368,
+      "lex_both_mean": 6049.384210526316,
+      "analytic_lex_xor": 0.13991008069104383,
+      "distinct_1": 0.14683837890625,
+      "distinct_2": 0.6242018331692913,
+      "unigram_entropy": 7.218029593145007,
+      "eot_per_window": 0.319921875
+    },
+    "low1": {
+      "total_vocab": 25638,
+      "mean_batch_vocab": 9043.85,
+      "lex_xor_mean": 6648.710526315789,
+      "lex_both_mean": 5719.494736842105,
+      "analytic_lex_xor": 0.13185748863545863,
+      "distinct_1": 0.13799819946289063,
+      "distinct_2": 0.5949933870570866,
+      "unigram_entropy": 7.115837215002604,
+      "eot_per_window": 0.3244140625
+    },
+    "high1": {
+      "total_vocab": 27351,
+      "mean_batch_vocab": 9630.45,
+      "lex_xor_mean": 7160.436842105263,
+      "lex_both_mean": 6050.231578947369,
+      "analytic_lex_xor": 0.14012445019391592,
+      "distinct_1": 0.14694900512695314,
+      "distinct_2": 0.6235566867618111,
+      "unigram_entropy": 7.212266158018663,
+      "eot_per_window": 0.303125
+    },
+    "sweep_p050": {
+      "total_vocab": 27611,
+      "mean_batch_vocab": 9623.2,
+      "lex_xor_mean": 7177.884210526316,
+      "lex_both_mean": 6034.257894736842,
+      "analytic_lex_xor": 0.14043988187503686,
+      "distinct_1": 0.14683837890625,
+      "distinct_2": 0.6239819143700787,
+      "unigram_entropy": 7.213909881249026,
+      "eot_per_window": 0.30986328125
+    }
+  }
+}

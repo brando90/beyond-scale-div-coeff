@@ -1,0 +1,30 @@
+%% title: Fixed-Composition ($p=0.5$) Cluster-Subset Diversity Manipulation at 50M Tokens (12-14-2026)
+%% result-date: 12-14-2026
+%% result-time: 10:27
+%% experiment: 14_same_support_div_sweep_fixed_budget_13Dec2026
+%% headline: Verdict AMBIGUOUS (manipulation check failed: gap -0.0193 draw 0, +0.0096 draw 1 < 0.012); secondary sweep replicates p=0.5 mixture C4 win (-0.105 nats vs PubMed).
+
+\subsection*{Bottom line}
+Experiment 14 (amendment A1; 8 primary + 10 sweep GPT-2 44.9M-param runs at 50M tokens, $p=0.5$ USPTO/PubMed) returned pre-registered verdict \textbf{AMBIGUOUS} because $k=16$ TF-IDF/SVD cluster-subsetting failed its manipulation check: $\mathrm{div}(\mathrm{HIGH}) - \mathrm{div}(\mathrm{LOW}) = -0.0193$ on draw~0 (reversed: \texttt{LOW0} $= 0.1917 > \texttt{HIGH0} = 0.1724$) and $+0.0096$ on draw~1 (below the $0.012$ gate). The descriptive proportion sweep replicated the $p=0.5$ mixture C4 advantage over PubMed ($-0.105$ nats, 2 seeds, not exposure-matched).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r@{}}
+\toprule
+Arm ($p=0.5$, 50M tok) & Task2Vec [95\% Boot CI] & C4 Val CE (mean 2 seeds) & WikiText-103 CE \\ \midrule
+\texttt{LOW1} & $0.1638\;[0.1626, 0.1650]$ & 6.870 & 8.026 \\
+\texttt{HIGH0} & $0.1724\;[0.1714, 0.1735]$ & 6.765 & 7.913 \\
+\texttt{HIGH1} & $0.1734\;[0.1720, 0.1750]$ & 6.704 & 7.833 \\
+\texttt{LOW0} & $0.1917\;[0.1869, 0.1996]$ & 6.460 & 7.731 \\
+\texttt{sweep\_p050} & $0.1729$ & 6.566 & 7.583 \\ \bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Primary C4 $\Delta = -0.070\;[-0.507, +0.367]$ ($t_3$ nominal CI over 2 cluster draws) is uninterpretable due to the failed manipulation check.
+  \item Post-hoc 4-arm monotonicity ($r=-0.994$) is exploratory only and confounded by cluster topic proximity to web text (\texttt{LOW0} beats full-pool \texttt{sweep\_p050} on C4).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Source record: \url{experiments/14_same_support_div_sweep_fixed_budget_13Dec2026/results.md}, commit \texttt{9eeccf7}; Mega QA (Gemini + Codex) AGREE.
+\end{itemize}

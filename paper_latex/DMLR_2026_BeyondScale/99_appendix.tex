@@ -97,6 +97,8 @@ Therefore, token-based representations of data are brittle to simple paraphrasin
 In addition, previous work has shown that importance weights of data like text are statistically intractable to estimate without sufficient additional structure \citep{dsir, Bengtsson_2008, GelmanMeng2004, SnyderEtAl2008}.
 For example, the histograms of different types of text end up being sparse, even with hashing e.g., consider 50k (GPT2), 30K (LLaMA2) or 10K (DSIR) feature vectors.
 We conjecture that if these representations were robust, the transformer architecture \citep{vaswani2017attention} would not have emerged as the successful architecture that it is today.
+\textbf{Important empirical qualification (Section~\ref{sec:wte_anatomy_and_causal_controls}):} while avoiding brittle raw token histograms motivated using a neural probe, our exact layer-wise decomposition of GPT-2 Task2Vec shows that standard full-model extraction still concentrates $94.9\%\text{--}96.7\%$ of the cosine distance in the sparse $50{,}257$-row token-embedding matrix \texttt{wte} ($70.6\%\text{--}76.0\%$ strictly batch-disjoint token XOR plus $18.3\%\text{--}23.7\%$ shared active token variation), with only $3.3\%\text{--}5.1\%$ coming from the $12$ Transformer blocks.
+Practitioners who specifically want to avoid sparse vocabulary-row sensitivity should therefore pair full Task2Vec with the non-embedding (\texttt{blocks}-only) diagnostic introduced in Section~\ref{sec:wte_anatomy_and_causal_controls}.
 % TODO: do token based experiments for semantics clustering.
 
 \subsection{Discussion on Model Agnostics Formalizations of Data Diversity}\label{kolmogorov_fisher_relation}
@@ -873,7 +875,7 @@ Therefore, diagonal FIM provides a structured second-order approximation of pred
 Therefore, we conjecture it provides more informative representations for datasets compared to raw activations since it weights parameters by their sensitivity on the task's data distribution.
 Our study, and prior Task2Vec results, provide empirical evidence consistent with this hypothesis.
 
-The strength of embeddings is their ability to approximate \textbf{semantics} in a way that symbols may struggle with, such as distinguishing the equivalence of two sentences with different symbols but identical meanings.
+The strength of embeddings is their ability to approximate \textbf{semantics} in a way that symbols may struggle with, such as distinguishing the equivalence of two sentences with different symbols but identical meanings; in standard GPT-2 Task2Vec, however, Section~\ref{sec:wte_anatomy_and_causal_controls} shows that $94.9\%\text{--}96.7\%$ of the full score comes from the sparse token-embedding lookup table \texttt{wte} rather than the deeper Transformer blocks ($3.3\%\text{--}5.1\%$), so isolating non-lexical sensitivity requires separating \texttt{blocks}-only curvature from \texttt{wte}.
 In NLP there is no easy way to determine this equivalence.
 In formal mathematics, symbolic semantics and thus equivalence can sometimes be done exactly.
 Though it does not come without its costs, e.g. requires expert knowledge, computationally demanding or (approximately) exhaustive representations like e-graphs.
@@ -922,6 +924,7 @@ We hope this work encourages transparent quantitative reporting of pre-training 
     \item Computing Task2Vec diagonal Fisher embeddings is more expensive than static sentence encodings or lexical $n$-gram ratios; Section~\ref{sec:experiments} reports matched-hardware wall-clock and peak-memory benchmarks comparing all metric families directly.
     \item Expectational aggregation weights all batch pairs uniformly; alternative kernel aggregators such as the Vendi Score \citep{friedman2022vendi} and RKE \citep{jalali2023rke} capture effective support size or mode diversity and are benchmarked side-by-side in Section~\ref{sec:experiments}.
     \item Choosing a neural probe introduces representation and tokenizer dependence, just as lexical metrics depend on tokenization and static encoders depend on their pre-training objective; Section~\ref{sec:experiments} explicitly quantifies cross-probe rank correlations across GPT-2, Pythia-160M, and Qwen2.5-0.5B.
+    \item Under standard GPT-2 extraction, the sparse token-embedding matrix \texttt{wte} supplies $94.9\%\text{--}96.7\%$ of the full Task2Vec score ($70.6\%\text{--}76.0\%$ disjoint batch-pair XOR, $18.3\%\text{--}23.7\%$ shared active \texttt{wte} variation), and two pre-registered fixed-composition manipulation attempts failed their pre-training Task2Vec gates (Section~\ref{sec:wte_anatomy_and_causal_controls}); accordingly, our pre-training evidence establishes a robust two-domain mixture advantage rather than an isolated causal effect of Task2Vec diversity independent of domain coverage and lexical breadth.
 \end{itemize}
 
 \textbf{Implications:}

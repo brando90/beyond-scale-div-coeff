@@ -1,0 +1,29 @@
+%% title: Pre-Registered Clean-Coefficient Re-Test of Diversity vs.\ Held-Out Cross-Entropy (12-13-2026)
+%% result-date: 12-13-2026
+%% result-time: 22:00
+%% experiment: 13_clean_div_vs_heldout_ce_hypothesis_test_13Dec2026
+%% headline: Verdict INCONCLUSIVE: 15/15 C4 Mix beats best single (-0.129 nats, t-CI [-0.171, -0.086]), but single-domain PubMed-USPTO C4 contrast fails on GPT-2 ([-0.165, +0.034]).
+
+\subsection*{Bottom line}
+Re-evaluating all 45 rows (15 model-budget configurations) of Tables 8--9 under the repaired disjoint-batch Task2Vec coefficients ($0.1609$ USPTO, $0.1729$ PubMed, $0.1799$ Mix) yields a pre-registered verdict of \textbf{INCONCLUSIVE} (confirmed by dual-family Mega QA). The two-domain mixture robustly lowers C4 cross-entropy relative to the better single domain in $15/15$ configurations ($-0.129$ nats, $t_{14}$ $95\%$ CI $[-0.171, -0.086]$), but the sole single-domain contrast (\textsc{PubMed} minus \textsc{USPTO}) crosses zero across the 8 GPT-2 configurations ($-0.065$ nats, $t_7$ CI $[-0.165, +0.034]$), preventing separation of diversity from two-domain coverage.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r@{}}
+\toprule
+Subset / Eval & Mix $-$ Best Single ($t_{G-1}$ 95\% CI) & PubMed $-$ USPTO ($t_{G-1}$ 95\% CI) \\ \midrule
+\texttt{gpt2\_8} C4 & $-0.151\;[-0.192, -0.109]$ & $-0.065\;[-0.165, +0.034]$ (fails) \\
+\texttt{gpt2\_8} OWT2 & $-0.092\;[-0.185, +0.002]$ & $-0.225\;[-0.470, +0.020]$ \\
+\texttt{llama\_7} C4 & $-0.104\;[-0.194, -0.014]$ & $-0.139\;[-0.254, -0.024]$ \\
+\texttt{all15} C4 & $-0.129\;[-0.171, -0.086]$ & $-0.100\;[-0.168, -0.032]$ \\
+\texttt{all15} OWT2 & $-0.077\;[-0.143, -0.011]$ & $-0.211\;[-0.340, -0.083]$ \\ \bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Only 3 diversity levels from one specialized domain pair (USPTO, PubMed); \texttt{all15} pools dependent architecture/data runs.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Source record: \url{experiments/13_clean_div_vs_heldout_ce_hypothesis_test_13Dec2026/results.md}, commits \texttt{d005d97}, \texttt{9ad8dc4}, \texttt{25e82ec}.
+\end{itemize}
