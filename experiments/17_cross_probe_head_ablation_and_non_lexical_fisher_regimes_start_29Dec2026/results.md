@@ -2,9 +2,10 @@
 
 **Doc link:** <https://github.com/brando90/beyond-scale-div-coeff/blob/main/experiments/17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026/results.md>
 
-- **Status:** `RUNNING` (started `12-29-2026 19:26 CST`)
-- **Last updated:** `12-29-2026 19:26 CST`
-- **Pre-registration:** Locked in [`PREREG.md`](PREREG.md) (`forecasts_exist_at_freeze: false`) prior to launching GPU workers on Stanford Network Analysis Project (`mercury2`).
+- **Status:** `RUNNING` (started `12-29-2026 19:26 CST`; active GPU queue launched `12-29-2026 19:45 CST`)
+- **Last updated:** `12-29-2026 19:52 CST`
+- **Pre-registration:** Locked in [`PREREG.md`](PREREG.md) at [`3992185`](https://github.com/brando90/beyond-scale-div-coeff/commit/39921851bc30e1293a5a726354112dc0944c2560) (`forecasts_exist_at_freeze: false`) prior to launching GPU workers.
+- **Active SNAP `tmux` sessions (strictly empty GPUs `< 500 MiB` + `0` compute apps only):** `bsdc_exp17_m2` on `mercury2` (`GPU 9` active at `7,453 MiB`, `100%` on `qwen25__uspto`; `GPUs 0..8` auto-adopted once sibling `compel_exp09` clears) plus atomic DFS `mkdir`-locked empty-GPU helpers `bsdc_exp17_sk1` (`skampere1`), `bsdc_exp17_sk2` (`skampere2`), and `bsdc_exp17_sk3` (`skampere3`); `14/14` cached corpus JSON SHA-256 digests pinned in `cache_sha256_manifest.json`.
 
 ## Phase Table
 
