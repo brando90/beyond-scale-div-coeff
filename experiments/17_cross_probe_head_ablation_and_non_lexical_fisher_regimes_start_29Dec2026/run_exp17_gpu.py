@@ -593,9 +593,80 @@ def run_batching_mode(args: argparse.Namespace) -> None:
         )
 
 
-def run_ginc_mode(args: argparse.Namespace) -> None:
-    from run_exp_a4_ginc_controls import _transmat_block, make_ginc_concept, sample_hmm_doc_grouped
+def _ginc_softmax(x: np.ndarray, temp: float = 1.0, axis: int | None = None) -> np.ndarray:
+    z = x / temp
+    z = z - np.max(z, axis=axis, keepdims=True if axis is not None else False)
+    e = np.exp(z)
+    return e / np.sum(e, axis=axis, keepdims=True if axis is not None else False)
 
+
+def _transmat_block(rng: np.random.Generator, n: int, temp: float = 0.1) -> np.ndarray:
+    mixing = _ginc_softmax(rng.random(n) - 0.5, temp=temp)[:, None, None]
+    perms = np.array([np.eye(n)[rng.permutation(n)] for _ in range(n)])
+    return np.sum(mixing * perms, axis=0)
+
+
+def make_ginc_concept(
+    rng: np.random.Generator,
+    n_values: int = 10,
+    n_slots: int = 10,
+    n_symbols: int = 50,
+    all_values: np.ndarray | None = None,
+    slot_transmat_base: np.ndarray | None = None,
+    val_transmat_base: np.ndarray | None = None,
+    trans_temp: float = 0.1,
+    start_temp: float = 10.0,
+    vic: float = 0.9,
+):
+    n_comp = n_values * n_slots
+    startprob = _ginc_softmax(rng.random(n_comp) - 0.5, temp=start_temp)
+    slot_tm = slot_transmat_base if slot_transmat_base is not None else _transmat_block(rng, n_slots, temp=trans_temp)
+    if val_transmat_base is not None:
+        val_tm = val_transmat_base
+    else:
+        vt = _transmat_block(rng, n_values, temp=trans_temp)
+        val_tm = (1.0 - vic) * vt + vic * np.eye(n_values)
+    transmat = np.kron(val_tm, slot_tm)
+    transmat = transmat / transmat.sum(axis=1, keepdims=True)
+    if all_values is None:
+        all_values = rng.integers(0, n_symbols, size=(n_values, n_slots))
+    return startprob, transmat, all_values
+
+
+def sample_hmm_doc_grouped(
+    rng: np.random.Generator,
+    concepts: list[tuple[np.ndarray, np.ndarray, np.ndarray]],
+    weights: np.ndarray,
+    num_seqs: int,
+    seq_len: int = 128,
+    tokens_per_doc: int = 10240,
+    n_slots: int = 10,
+) -> np.ndarray:
+    """Sample single-concept long documents (matching main_ginc.py) chunked sequentially into blocks."""
+    weights = np.asarray(weights, dtype=np.float64)
+    weights = weights / weights.sum()
+    total_tokens = num_seqs * seq_len
+    n_docs = (total_tokens + tokens_per_doc - 1) // tokens_per_doc
+    chosen_k = rng.choice(len(concepts), size=n_docs, p=weights)
+    doc_seqs = []
+    for k in chosen_k:
+        startprob, transmat, all_values = concepts[int(k)]
+        n_comp = len(startprob)
+        cdfs = np.cumsum(transmat, axis=1)
+        state = int(rng.choice(n_comp, p=startprob))
+        buf = np.empty(tokens_per_doc, dtype=np.int64)
+        for t in range(tokens_per_doc):
+            buf[t] = int(all_values[state // n_slots, state % n_slots])
+            u = rng.random()
+            state = int(np.searchsorted(cdfs[state], u, side="right"))
+            if state >= n_comp:
+                state = n_comp - 1
+        doc_seqs.append(buf)
+    flat = np.concatenate(doc_seqs)[:total_tokens]
+    return flat.reshape(num_seqs, seq_len)
+
+
+def run_ginc_mode(args: argparse.Namespace) -> None:
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     if args.raw_hess_dir:
@@ -643,6 +714,8 @@ def run_ginc_mode(args: argparse.Namespace) -> None:
         conditions.append((f"balance_p{p_w}", "balance", float(p_w), ids_np))
 
     for label, sweep, param_val, ids_np in conditions:
+        if args.ginc_labels and label not in args.ginc_labels:
+            continue
         out_file = args.out_dir / f"ginc__{label}__ep5__n{num_batches}.json"
         if out_file.exists() and not args.overwrite:
             print(f"[SKIP] {out_file.name} exists", flush=True)
@@ -703,6 +776,7 @@ def main() -> None:
     p.add_argument("--corpora", nargs="+", default=[])
     p.add_argument("--epochs_list", type=int, nargs="+", default=[5, 0])
     p.add_argument("--conditions", nargs="+", default=["uniform_interleaved", "source_homogeneous", "length_sorted", "semantic_clustered"])
+    p.add_argument("--ginc_labels", nargs="*", default=None)
     p.add_argument("--max_batches", type=int, default=15)
     p.add_argument("--micro_bs", type=int, default=8)
     p.add_argument("--seed", type=int, default=42)
