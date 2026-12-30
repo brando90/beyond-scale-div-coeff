@@ -1,0 +1,58 @@
+{
+  "c4.json": {
+    "sha256": "0c4e1934f9597a1bd21d1abdd2aabb95430c0439743b3a2501b6275570bfa17f",
+    "bytes": 23201812
+  },
+  "cache_manifest.json": {
+    "sha256": "3653295ad802bc068ea0cede6def7497fa89adff9fc729ff66849a8b620b1e85",
+    "bytes": 1965
+  },
+  "dolma.json": {
+    "sha256": "5e42f5e609d7f37dbf0a0ed284ffc447e505ff53b817caa13a51ece2c0308a1e",
+    "bytes": 63449541
+  },
+  "fineweb.json": {
+    "sha256": "7906abdccedc8e377bd749ea54de9324ac704dd2087cee89e5d4286b42036e83",
+    "bytes": 32666134
+  },
+  "fineweb_edu.json": {
+    "sha256": "c672275750b66419fcb4d09972e42ca5406bfff3425c8e27f63de074c3ad31e0",
+    "bytes": 47248456
+  },
+  "lb.json": {
+    "sha256": "921d57ce5d634140d4e77c17f1580d5c43abcb28266310d84a6e656207a47f1f",
+    "bytes": 18326146
+  },
+  "openwebtext.json": {
+    "sha256": "620c47eed2a5a1c7aaac677a846381fb5ad379f2a190d5d4540e9dc5877e63d4",
+    "bytes": 51557210
+  },
+  "pubmed.json": {
+    "sha256": "f5d49f02c477079f1a1eea49a44e9addc51a5ee0e1325f6db0c5af63466e37f0",
+    "bytes": 15696554
+  },
+  "slimpajama.json": {
+    "sha256": "9abfbb93690baafd47d144b50e1d125db310c13a99c439ee194529a1002eec12",
+    "bytes": 45892710
+  },
+  "the_pile.json": {
+    "sha256": "b3c8a22c3389a21f770451cd9ebc1090963e0e0fc085e2b254cce05892b1f2f7",
+    "bytes": 59764311
+  },
+  "ub.json": {
+    "sha256": "312faa87083a72abc077a339f33d69d93b75dd7349df60e8de3ade93fe027ddf",
+    "bytes": 17378678
+  },
+  "uspto.json": {
+    "sha256": "6a74954058d1f152ddb6dbab79c7826fb5be6a8dee24fb5de0311b27ac70a83f",
+    "bytes": 35671824
+  },
+  "uspto_pubmed_mix.json": {
+    "sha256": "fe8ce2639edfd51c89ba19ea63bd91202ed03f546d01fa014d059f69e47dfd81",
+    "bytes": 26124579
+  },
+  "wikitext103.json": {
+    "sha256": "e7a5f90022fee0bddd05be35a4916ee7457f2e8a9e0d31447d888e8f795752b2",
+    "bytes": 5509510
+  }
+}

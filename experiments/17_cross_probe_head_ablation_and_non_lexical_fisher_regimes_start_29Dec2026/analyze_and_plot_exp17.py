@@ -118,12 +118,11 @@ def agreement_metrics(x_ref: list[float], y_alt: list[float], n_perm: int = 5000
     rx = stats.rankdata(x)
     ry = stats.rankdata(y)
     obs_rho = float(stats.pearsonr(rx, ry)[0])
-    cnt = 0
-    for _ in range(n_perm):
-        rp = rng.permutation(ry)
-        val = float(stats.pearsonr(rx, rp)[0])
-        if abs(val) >= abs(obs_rho) - 1e-12:
-            cnt += 1
+    rx_c = rx - rx.mean()
+    denom_r = max(1e-30, float(np.linalg.norm(rx_c)) * float(np.linalg.norm(ry - ry.mean())))
+    perms = np.vstack([rng.permutation(ry) for _ in range(n_perm)])
+    rhos = ((perms - ry.mean()) @ rx_c) / denom_r
+    cnt = int(np.sum(np.abs(rhos) >= abs(obs_rho) - 1e-12))
     sp_perm = float((cnt + 1) / (n_perm + 1))
     sp_cons = float(max(sp_asym, sp_perm))
     bias = float(np.mean(y - x))
@@ -536,7 +535,7 @@ def main() -> None:
 
     # Write clean CSV tables
     with open(args.out_dir / "exp17_arm_a_cross_probe.csv", "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["probe", "corpus", "epochs", "full_mean", "emb_pct", "emb_xor_pct", "emb_both_pct", "blocks_pct", "blocks_only_mean", "blocks_only_se", "cf_arch", "cf_act", "non_input_prefix_rows_max"])
         for pr in PROBES_4:
             for ep in (5, 0):
@@ -558,7 +557,7 @@ def main() -> None:
                     ])
 
     with open(args.out_dir / "exp17_arm_b_gpt2_0ep_vs_5ep.csv", "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["corpus", "n_batches", "full_5ep", "full_0ep", "blocks_5ep", "blocks_0ep", "emb_pct_5ep", "emb_pct_0ep", "sec_5ep", "sec_0ep", "speedup"])
         for c in REAL_11 + ["lb", "ub"]:
             nb = 15 if c in ("lb", "ub") else 20
@@ -615,7 +614,7 @@ def main() -> None:
     ax.set_xticklabels(p_labels, fontsize=8.5)
     ax.set_ylabel("Share of Full Task2Vec (%)", fontsize=9.5)
     ax.set_ylim(0, 106)
-    ax.set_title("(A) Token-Embedding Dominance Across Probes (8 Real Corpora)", fontsize=10, fontweight="bold")
+    ax.set_title("(A) Token-Embedding Share Across Probes (8 Real Corpora)", fontsize=10, fontweight="bold")
     ax.legend(loc="lower right", fontsize=7.8, framealpha=0.92)
 
     # Panel B: 0-Epoch Frozen vs 5-Epoch Adapted on GPT-2 across 11 real corpora
@@ -655,7 +654,11 @@ def main() -> None:
     ax.set_xticks(xk)
     ax.set_xticklabels([f"K={k}" for k in ks], fontsize=8.5)
     ax.set_ylabel("BLOCKS_ONLY Task2Vec (t_14 95% CI)", fontsize=9.5)
-    ax.set_title("(C) Zero-Lexical-XOR GINC: Non-Embedding Blocks Detect Variety", fontsize=9.8, fontweight="bold")
+    ax.set_title(
+        f"(C) Zero-XOR GINC (~99.5% Blocks; K=10 vs K=1 p={p_c1_raw:.2f}, NS)",
+        fontsize=9.6,
+        fontweight="bold",
+    )
     ax.legend(loc="upper left", fontsize=8)
 
     # Panel D: Fixed-Corpus (10,240 docs) BLOCKS_ONLY batching & cross-domain curvature
