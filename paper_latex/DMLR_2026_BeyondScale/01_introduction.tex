@@ -15,9 +15,9 @@ In other words, data diversity is one key facet of data quality when your goal i
 % \textsuperscript{1}Department of Computer Science, Stanford University, Palo Alto, USA \\
 % \textsuperscript{*}Equal contribution. Corresponding authors: \texttt{alylee15@stanford.edu}, \texttt{brando9@stanford.edu}
 
-In addition, experimental settings demonstrate that the level of variety and diversity in pre-training data is strongly associated with the development of in-context learning (ICL) in LLMs, an essential component of the versatility and generality of LLMs \citep{xie2022explanation, shin2022effect, chan2022data}.
+In addition, experimental settings demonstrate that the level of variety and diversity in pre-training data is strongly associated with the development of in-context learning (ICL) in LLMs, an essential component of the versatility and generality of LLMs \citep{ginc, shin2022effect, chan2022data}.
 However, data quality, diversity and coverage \citep{david2010impossibility} are often discussed in vague and imprecise ways \citep{longpre2023pretrainer}.
-Even in instances of quantitative approaches to data quality, methods are often not interpretable as to \textit{why} certain datasets are preferable over others, or require reference corpora and, thereby, limit the diversity of resulting datasets \citep{xie2023doremi, xie2023data}.
+Even in instances of quantitative approaches to data quality, methods are often not interpretable as to \textit{why} certain datasets are preferable over others, or require reference corpora and, thereby, limit the diversity of resulting datasets \citep{xie2023doremi, dsir}.
 Hence, we propose to ground the discussion of data quality and, in particular, data variability, through the Task2Vec \textit{diversity coefficient for natural language}---a probe- and task-conditioned metric measuring the expected distance between Task2Vec embeddings of uniformly shuffled, disjoint text batches \citep{task2vec, diversity}, conditional on the next-token prediction objective, probe network, tokenizer, adaptation protocol, and batch-sampling scheme rather than a standalone quality certification or task-independent semantic diversity definition.
 
 Our key \textbf{contributions} are:

@@ -207,6 +207,10 @@ note={Survey Certification}
 @article{gpt2,
   title={Language Models are Unsupervised Multitask Learners},
   author={Radford, Alec and Wu, Jeff and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
+  journal={OpenAI Blog},
+  volume={1},
+  number={8},
+  pages={9},
   year={2019}
 }
 
@@ -770,10 +774,13 @@ note={Survey Certification}
   year={1950}
 }
 
-@article{gpt4,
+@misc{gpt4,
    author = {OpenAI},
    title = {GPT-4 Technical Report},
-   year={2023}
+   year={2023},
+   eprint={2303.08774},
+   archivePrefix={arXiv},
+   primaryClass={cs.CL}
 }
 
 
@@ -796,6 +803,7 @@ note={Survey Certification}
 @techreport{google2023palm2,
   title={PaLM 2 technical report},
   author={Google},
+  institution={Google},
   year={2023},
   note={URL https://ai.google/static/documents/palm2techreport.pdf}
 }
@@ -1039,21 +1047,15 @@ year = {2021}
   url={https://doi.org/10.1145/3446776}
 }
 
-@article{ginc,
+@inproceedings{ginc,
   author    = {Sang Michael Xie and
                Aditi Raghunathan and
                Percy Liang and
                Tengyu Ma},
   title     = {An Explanation of In-context Learning as Implicit Bayesian Inference},
-  journal   = {CoRR},
-  volume    = {abs/2111.02080},
-  year      = {2021},
-  url       = {https://arxiv.org/abs/2111.02080},
-  eprinttype = {arXiv},
-  eprint    = {2111.02080},
-  timestamp = {Fri, 05 Nov 2021 15:25:54 +0100},
-  biburl    = {https://dblp.org/rec/journals/corr/abs-2111-02080.bib},
-  bibsource = {dblp computer science bibliography, https://dblp.org}
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022},
+  url       = {https://arxiv.org/abs/2111.02080}
 }
 
 @article{miranda2023pretraining,
@@ -1077,7 +1079,7 @@ year = {2021}
 @misc{cerebras2023slimpajama,
 author = {Soboleva, Daria and Al-Khateeb, Faisal and Myers, Robert and Steeves, Jacob R and Hestness, Joel and Dey, Nolan},
 title = {{SlimPajama: A 627B token cleaned and deduplicated version of RedPajama}},
-month = June,
+month = jun,
 year = 2023,
 howpublished = {\url{https://www.cerebras.net/blog/slimpajama-a-627b-token-cleaned-and-deduplicated-version-of-redpajama}},
 url = {https://huggingface.co/datasets/cerebras/SlimPajama-627B},
@@ -1195,7 +1197,7 @@ url = {https://huggingface.co/datasets/cerebras/SlimPajama-627B},
 }
 
 
-@techreport{svcca,
+@inproceedings{svcca,
 author = {Raghu, Maithra and Gilmer, Justin and Yosinski, Jason and Sohl-Dickstein, Jascha},
 booktitle = {Advances in Neural Information Processing Systems},
 pages = {6076--6085},
@@ -1205,8 +1207,10 @@ year = {2017}
 }
 
 
-@techreport{pwcca,
+@inproceedings{pwcca,
 author = {Morcos, Ari S. and Raghu, Maithra and Bengio, Samy},
+booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+volume = {31},
 title = {{Insights on representational similarity in neural networks with canonical correlation}},
 year={2018}
 }
@@ -1221,8 +1225,9 @@ url = {https://github.com/js-d/sim_metric.},
 year={2021}
 }
 
-@techreport{cka,
+@inproceedings{cka,
 author = {Kornblith, Simon and Norouzi, Mohammad and Lee, Honglak and Hinton, Geoffrey},
+booktitle = {International Conference on Machine Learning (ICML)},
 issn = {2640-3498},
 keywords = {ICML,Machine Learning},
 mendeley-groups = {Meta-Learning},
@@ -1243,13 +1248,12 @@ year = {2019}
       primaryClass={cs.CL}
 }
 
-@misc{dsir,
+@inproceedings{dsir,
       title={Data Selection for Language Models via Importance Resampling}, 
       author={Sang Michael Xie and Shibani Santurkar and Tengyu Ma and Percy Liang},
+      booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
       year={2023},
-      eprint={2302.03169},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL}
+      url={https://arxiv.org/abs/2302.03169}
 }
 
 @inbook{Bengtsson_2008,
