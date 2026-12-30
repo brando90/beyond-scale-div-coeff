@@ -88,11 +88,11 @@ def build_lpt_jobs(runner: Path, cache_dir: Path, out_dir: Path, raw_hess_dir: P
             ],
         ))
 
-    # 2. GPT-2 N=20 across all 11 real corpora (11 jobs, PRIMARY ONLY for H17-B1 RTX A4000 timing parity)
+    # 2. GPT-2 N=20 across all 11 real corpora (11 jobs; each runs both 5ep & 0ep on identical device for matched H17-B1 speedup)
     for c in REAL_11:
         jobs.append((
             f"gpt2_n20__{c}",
-            True,
+            False,
             [
                 f"gpt2__{c}__ep5__n20.json",
                 f"gpt2__{c}__ep0__n20.json",
@@ -145,11 +145,11 @@ def build_lpt_jobs(runner: Path, cache_dir: Path, out_dir: Path, raw_hess_dir: P
         ],
     ))
 
-    # 5. GPT-2 N=15 on lb, ub (2 jobs, PRIMARY ONLY to keep GPT-2 table on matched RTX A4000)
+    # 5. GPT-2 N=15 on lb, ub (2 jobs)
     for c in ["lb", "ub"]:
         jobs.append((
             f"gpt2_n15__{c}",
-            True,
+            False,
             [f"gpt2__{c}__ep5__n15.json", f"gpt2__{c}__ep0__n15.json"],
             [
                 str(runner), "--mode", "probe_corpus",
