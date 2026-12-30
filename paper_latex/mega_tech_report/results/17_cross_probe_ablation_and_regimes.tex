@@ -1,0 +1,32 @@
+%% title: Cross-Probe Weight-Tying Fisher Anatomy, 0-Epoch Frozen-Probe Speedup, and Non-Lexical Curvature Regimes (12-29-2026)
+%% result-date: 12-29-2026
+%% result-time: 23:10
+%% experiment: 17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026
+%% headline: Pre-registered 129-run Fisher study (2/6 Holm-confirmed): 0-epoch frozen GPT-2 matches 5-epoch full Task2Vec (r=0.9973, rho=0.9727) 6.95x faster while blocks-only shifts (rho=0.355), untying lm\_head drops GPT-2 wte share 95.2\%->58.0\%, Pythia-160M falsifies universal blocks-only UB rejection (0.0475>0.0164), and cross-domain blocks-only is 2.72x within-domain (exact p=1.08e-5).
+
+\subsection*{Bottom line}
+Across $129$ pre-registered normalized-Fisher cosine decompositions (\texttt{PREREG.md} locked at \texttt{3992185}, \texttt{forecasts\_exist\_at\_freeze: false}, step-down Holm--Bonferroni $\alpha = 0.05$ over $M = 6$ two-sided primary hypotheses; max algebraic identity error $9.58 \times 10^{-16}$ under exact aligned Monte Carlo targets \texttt{legacy\_shift\_mc\_targets=False}), \textbf{$2 / 6$ hypotheses are confirmed and $4 / 6$ are falsified}: (1) token-embedding share across $8$ shared real corpora ($N = 15 \times 512$, $5$ epochs) exceeds $75\%$ on tied GPT-2 ($95.17\%$ $[94.24\%, 96.11\%]$), natively untied Pythia-160M ($91.04\%$ $[89.69\%, 92.38\%]$, $0$ non-input-prefix active rows), and tied Qwen2.5-0.5B ($79.05\%$ $[75.51\%, 82.60\%]$, where parameter-free $f_{\mathrm{XOR,arch}}^{(m)}$ predicts the $2.97\times$ GPT-2/Qwen2.5-0.5B scale ratio within $1.8\%$ at $2.92\times$), \textbf{but cloning \texttt{lm\_head.weight} out of \texttt{wte.weight} on GPT-2 (\texttt{gpt2\_untied}) drops mean \texttt{wte} share to $57.99\%$ $[53.08\%, 62.89\%]$} ($0$-epoch $57.21\%$ vs.\ tied $95.86\%$, \texttt{H17-A1} not confirmed, $p_{\mathrm{Holm}} = 0.122$), causally isolating shared output-head softmax gradients; (2) \texttt{blocks}-only drops uniform noise $\mathrm{UB}$ below all real corpora on GPT-2 ($0.01196 < 0.01683$), \texttt{gpt2\_untied} ($0.01192 < 0.01720$), and Qwen2.5-0.5B ($0.01463 < 0.01661$), \textbf{but fails on Pythia-160M} ($\mathrm{UB} = 0.04748 > 0.01644$, \texttt{H17-A2} not confirmed, $p_{\mathrm{Holm}} = 0.122$); (3) across all $11$ real corpora on a single RTX~A4000 ($N = 20 \times 512$), \textbf{$0$-epoch frozen-probe GPT-2 matches $5$-epoch full Task2Vec at $r = 0.9973$, $\rho = 0.9727$, $\tau = 0.9273$ ($\mathrm{ICC}(A,1) = 0.762$) with a $6.95\times$ speedup ($211.71$\,s vs.\ $1{,}471.75$\,s; \texttt{H17-B1} confirmed, $p_{\mathrm{Holm}} = 2.00 \times 10^{-4}$)}, whereas \texttt{blocks}-only shifts ($\rho = 0.3545$; \texttt{H17-B2} not confirmed, $p_{\mathrm{Holm}} = 0.291$); and (4) on zero-XOR $50$-symbol GINC ($N = 15 \times 128$), blocks supply $99.51\%\text{--}99.58\%$ of Task2Vec and remain duplication-invariant ($-0.00008$ $[-0.00160, +0.00144]$; disparity $p = 2.90 \times 10^{-5}$; $K=10 - K=1$ $+0.01345$ $[-0.00526, +0.03216]$, $p = 0.146$, \texttt{H17-C1} not confirmed), while on fixed $10{,}240$ \textsc{USPTO+PubMed} documents ($N = 20 \times 512$), \textbf{cross-domain \texttt{blocks}-only ($0.04892$) is $2.72\times$ within-domain ($0.01797$, exact $\binom{20}{10}$ $p = 2 / 184{,}756 = 1.08 \times 10^{-5}$; \texttt{H17-C2} confirmed, $p_{\mathrm{Holm}} = 6.50 \times 10^{-5}$)}.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l r r r@{}}
+\toprule
+Hypothesis / Scope & Metric (Denominator) & Measured Value (`95\%` CI) & Raw / Holm $p$ & Verdict \\ \midrule
+\texttt{H17-A1} (4 probes, $n=8$ real) & Mean \texttt{emb\_pct}: tied GPT-2 / Pythia / Qwen / untied GPT-2 & $95.17\%$ / $91.04\%$ / $79.05\%$ / $57.99\%$ $[53.08, 62.89]$ & $0.0305$ / $0.1221$ & Not confirmed \\
+\texttt{H17-A2} (4 probes, $N=15$) & $\min(\text{real}) - \mathrm{UB}$ \texttt{blocks}-only (Pythia worst case) & $-0.03349$ $[-0.06531, -0.00168]$ (3/4 probes $>0$) & $0.0404$ / $0.1221$ & Not confirmed \\
+\texttt{H17-B1} (GPT-2, $n=11$ real) & $0$-ep vs.\ $5$-ep full: $\rho$ / $r$ / $\mathrm{ICC}(A,1)$ / speedup & $+0.9727$ / $+0.9973$ / $0.7621$ / $6.95\times$ ($211.7$\,s vs.\ $1{,}471.8$\,s) & $4.00\text{e-}5$ / $2.00\text{e-}4$ & \textbf{Confirmed} \\
+\texttt{H17-B2} (GPT-2, $n=11$ real) & $0$-ep vs.\ $5$-ep \texttt{blocks}-only: $\rho$ / $r$ / $\mathrm{ICC}(A,1)$ & $+0.3545$ / $+0.6005$ / $0.4350$ ($\mathrm{UB}_{0\text{ep}} 0.0123 < 0.0172$) & $0.2847$ / $0.2911$ & Not confirmed \\
+\texttt{H17-C1} (GINC, $17$ conds, $N=15$) & Zero-XOR block share; $K=10 - K=1$ \texttt{blocks}-only & $99.51\text{--}99.58\%$; $+0.01345$ $[-0.00526, +0.03216]$ & $0.1456$ / $0.2911$ & Not confirmed \\
+\texttt{H17-C2} ($10{,}240$ docs, $N=20$) & Cross ($100$ pairs) vs.\ within ($180$ entries) \texttt{blocks}-only & $0.04892$ vs.\ $0.01797$ ($\Delta = +0.03094$, $2 / 184{,}756$ splits) & $1.08\text{e-}5$ / $6.50\text{e-}5$ & \textbf{Confirmed} \\
+Aligned vs.\ shifted MC ($n=11$) & \texttt{legacy\_shift=False} vs.\ Exp 11 Table 2: $r$ / $\rho$ / $\tau$ & $+0.9624$ / $+0.9636$ / $+0.8909$ ($18.5\times$ block $g^2$ ratio) & $2.14\text{e-}6$ / n/a & Reconciled \\ \bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Experiment 17 trains zero new pre-training language models; whether \texttt{blocks}-only curvature predicts held-out cross-entropy across corpora matched on both lexical XOR and token frequencies remains open for follow-up pre-training work.
+  \item All four falsified pre-registered outcomes (\texttt{H17-A1}, \texttt{H17-A2}, \texttt{H17-B2}, \texttt{H17-C1}) are retained unmodified without post-hoc threshold or contrast adjustment.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Harness: \texttt{run\_exp17\_gpu.py} and \texttt{analyze\_and\_plot\_exp17.py} (\texttt{PyTorch 2.5.1+cu124}, \texttt{transformers 4.44.2}) across SNAP \texttt{mercury2} RTX~A4000 ($16$\,GB, single-hardware timing for \texttt{H17-B1}) and opportunistic empty \texttt{skampere1..3} GPUs (\texttt{seed=42}); commit \texttt{3f35bd5}; Source record: \href{https://github.com/brando90/beyond-scale-div-coeff/blob/main/experiments/17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026/results.md}{\texttt{experiments/17\_.../results.md}}; \href{https://docs.google.com/document/d/1xkrHND0Jw6Dhm1UG9X6zZlqwuYYkiQKDUgd9i9EI898/edit}{Companion Google Doc (\texttt{1xkrHND0...I898})}; verified via \texttt{pytest -q tests/} ($11/11$ passing).
+\end{itemize}
