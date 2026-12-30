@@ -9,10 +9,19 @@ import numpy as np
 from scipy.spatial.distance import cosine as sp_cos
 
 REPO = Path(__file__).resolve().parents[1]
-EXP16_OUT = REPO / "experiments" / "16_task2vec_wte_support_anatomy_and_exp15_inversion_start_28Dec2026" / "outputs"
-EXP15_GATE = REPO / "experiments" / "15_prechecked_topic_length_matched_div_pairs_20Dec2026" / "outputs_gate"
-EXP14_T2V = REPO / "experiments" / "14_same_support_div_sweep_fixed_budget_13Dec2026" / "outputs_A1" / "t2v"
-EXP11_A2 = REPO / "experiments" / "11_tmlr_10746_revision_controls_and_audit_start_28Nov2026" / "outputs" / "a2"
+ZIP_ROOT = Path(__file__).resolve().parents[2]
+_REPO_EXP16 = REPO / "experiments" / "16_task2vec_wte_support_anatomy_and_exp15_inversion_start_28Dec2026" / "outputs"
+if _REPO_EXP16.exists():
+    EXP16_OUT = _REPO_EXP16
+    EXP15_GATE = REPO / "experiments" / "15_prechecked_topic_length_matched_div_pairs_20Dec2026" / "outputs_gate"
+    EXP14_T2V = REPO / "experiments" / "14_same_support_div_sweep_fixed_budget_13Dec2026" / "outputs_A1" / "t2v"
+    EXP11_A2 = REPO / "experiments" / "11_tmlr_10746_revision_controls_and_audit_start_28Nov2026" / "outputs" / "a2"
+else:
+    # Extracted anonymous supplementary archive layout (`section3_13_controls/tests/test_exp16_wte_anatomy.py`)
+    EXP16_OUT = REPO / "wte_layer_anatomy" / "outputs"
+    EXP15_GATE = REPO / "topic_length_matched_gate"
+    EXP14_T2V = REPO / "fixed_composition_cluster" / "t2v"
+    EXP11_A2 = ZIP_ROOT / "outputs" / "a2"
 EXP11_ZIP = REPO / "experiments" / "11_tmlr_10746_revision_controls_and_audit_start_28Nov2026" / "tmlr_10746_anonymous_supplementary.zip"
 
 

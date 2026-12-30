@@ -88,11 +88,11 @@ def build_lpt_jobs(runner: Path, cache_dir: Path, out_dir: Path, raw_hess_dir: P
             ],
         ))
 
-    # 2. GPT-2 N=20 across all 11 real corpora (11 jobs; each runs both 5ep & 0ep on identical device for matched H17-B1 speedup)
+    # 2. GPT-2 N=20 across all 11 real corpora (11 jobs; pinned to primary RTX A4000 host so 0-ep vs 5-ep speedup is single-hardware matched)
     for c in REAL_11:
         jobs.append((
             f"gpt2_n20__{c}",
-            False,
+            True,
             [
                 f"gpt2__{c}__ep5__n20.json",
                 f"gpt2__{c}__ep0__n20.json",

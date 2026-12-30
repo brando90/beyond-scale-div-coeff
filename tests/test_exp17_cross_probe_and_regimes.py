@@ -1,7 +1,6 @@
 """Deterministic verification tests for Experiment 17 (cross-probe/untied anatomy, 0-epoch ablation, and zero-XOR/cross-domain Fisher regimes)."""
 from __future__ import annotations
 
-import itertools
 import json
 import sys
 from pathlib import Path
@@ -10,7 +9,8 @@ import numpy as np
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-EXP17_DIR = REPO / "experiments" / "17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026"
+_REPO_EXP17 = REPO / "experiments" / "17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026"
+EXP17_DIR = _REPO_EXP17 if _REPO_EXP17.exists() else (REPO / "cross_probe_ablation_and_regimes")
 EXP17_OUT = EXP17_DIR / "outputs"
 sys.path.insert(0, str(EXP17_DIR))
 

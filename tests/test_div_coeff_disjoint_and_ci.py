@@ -9,8 +9,13 @@ import torch.nn as nn
 from datasets import Dataset, IterableDataset
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "src"))
-sys.path.insert(0, str(REPO_ROOT / "experiments" / "11_tmlr_10746_revision_controls_and_audit_start_28Nov2026"))
+ZIP_ROOT = Path(__file__).resolve().parents[2]
+if (REPO_ROOT / "src").exists():
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+    sys.path.insert(0, str(REPO_ROOT / "experiments" / "11_tmlr_10746_revision_controls_and_audit_start_28Nov2026"))
+else:
+    sys.path.insert(0, str(ZIP_ROOT / "src"))
+    sys.path.insert(0, str(ZIP_ROOT / "scripts"))
 
 from diversity.div_coeff import sample_disjoint_batches
 from diversity.lower_upper_div_bounds import gen_ub_seq, get_ub_ds

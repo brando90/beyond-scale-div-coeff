@@ -15,23 +15,31 @@ import time
 from pathlib import Path
 
 import numpy as np
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from datasets import Dataset
 from scipy import stats
 from scipy.spatial.distance import cosine as sp_cos
-from sklearn.decomposition import PCA
-from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, GPT2LMHeadModel
 
 THIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = THIS_DIR.parents[1]
 EXP11_DIR = REPO_ROOT / "experiments" / "11_tmlr_10746_revision_controls_and_audit_start_28Nov2026"
-sys.path.insert(0, str(REPO_ROOT / "src"))
-sys.path.insert(0, str(EXP11_DIR))
+if (REPO_ROOT / "src").exists():
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+elif (THIS_DIR.parents[1] / "src").exists():
+    sys.path.insert(0, str(THIS_DIR.parents[1] / "src"))
+if EXP11_DIR.exists():
+    sys.path.insert(0, str(EXP11_DIR))
 
-from diversity.lower_upper_div_bounds import _pick_single_non_eos_token_id, gen_lb_seq, gen_ub_seq
-from diversity.task2vec import Task2Vec, _get_lm_head
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from datasets import Dataset
+    from sklearn.decomposition import PCA
+    from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, GPT2LMHeadModel
+    from diversity.lower_upper_div_bounds import _pick_single_non_eos_token_id, gen_lb_seq, gen_ub_seq
+    from diversity.task2vec import Task2Vec, _get_lm_head
+except ImportError:
+    # Pure-NumPy/SciPy offline matrix decomposition (`decompose_hessian_with_matrices`) works without GPU runtime deps
+    pass
 
 
 PROBE_SPECS = {

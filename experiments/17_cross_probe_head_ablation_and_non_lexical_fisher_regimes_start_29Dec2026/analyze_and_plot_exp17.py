@@ -158,7 +158,6 @@ def exact_20_choose_10_cross_within_perm(D: np.ndarray) -> dict:
     # 2 * S_AB = total_sum - S_AA - S_BB (200 off-diag entries -> 100 cross pairs)
     # mean_within = (S_AA + S_BB) / 180.0
     # mean_cross  = (total_sum - S_AA - S_BB) / 200.0
-    idx_all = np.arange(20)
     A0 = np.arange(10)
     B0 = np.arange(10, 20)
     s_aa0 = float(D[np.ix_(A0, A0)].sum())
@@ -240,7 +239,6 @@ def main() -> None:
         xor_shares = [get_pc(pr, c, 5, 15)["additive_contrib"]["emb_xor_pct"] for c in REAL_8]
         both_shares = [get_pc(pr, c, 5, 15)["additive_contrib"]["emb_both_pct"] for c in REAL_8]
         blk_shares = [get_pc(pr, c, 5, 15)["additive_contrib"]["blocks_pct"] for c in REAL_8]
-        diffs = np.asarray(shares, dtype=np.float64) - 75.0
         m_sh = float(np.mean(shares))
         sd_sh = float(np.std(shares, ddof=1))
         se_sh = sd_sh / math.sqrt(len(shares))
@@ -444,7 +442,7 @@ def main() -> None:
         ),
     }
 
-    # Explain GPT-2 vs Qwen2.5-0.5B scale ratio across REAL_8 empirically (Codex M6 closure)
+    # Explain GPT-2 vs Qwen2.5-0.5B scale ratio across REAL_8 empirically (cross-probe scale-ratio closure)
     obs_ratios = [get_pc("gpt2", c, 5, 15)["full"]["mean"] / get_pc("qwen25_0p5b", c, 5, 15)["full"]["mean"] for c in REAL_8]
     cf_arch_ratios = [
         get_pc("gpt2", c, 5, 15)["support_stats"]["closed_form_xor_arch"]
@@ -632,7 +630,7 @@ def main() -> None:
     ax.set_xlabel("5-Epoch Head-Adapted GPT-2 Task2Vec", fontsize=9.5)
     ax.set_ylabel("0-Epoch Frozen-Probe GPT-2 Task2Vec", fontsize=9.5)
     ax.set_title(
-        f"(B) 0-Epoch vs. 5-Epoch Equivalence (r={b1_agree['pearson_r']:.4f}, rho={b1_agree['spearman_rho']:.4f}, {speedup_median:.1f}x faster)",
+        f"(B) 0-Epoch vs. 5-Epoch Equivalence (r={b1_agree['pearson_r']:.4f}, rho={b1_agree['spearman_rho']:.4f}, {speedup_median:.2f}x faster)",
         fontsize=9.6,
         fontweight="bold",
     )
@@ -646,7 +644,6 @@ def main() -> None:
     var_hi = [ginc_recs[f"variety_K{ks[i]}"]["blocks_only"]["ci95"][1] - var_means[i] for i in range(len(ks))]
     dup_means = [ginc_recs[f"dup_K{k}"]["blocks_only"]["mean"] for k in ks]
     dup_lo = [dup_means[i] - ginc_recs[f"dup_K{ks[i]}"]["blocks_only"]["ci95"][0] for i in range(len(ks))]
-    dup_hi = [dup_means[i] - ginc_recs[f"dup_K{ks[i]}"]["blocks_only"]["ci95"][0] for i in range(len(ks))]
     dup_hi = [ginc_recs[f"dup_K{ks[i]}"]["blocks_only"]["ci95"][1] - dup_means[i] for i in range(len(ks))]
     xk = np.arange(len(ks))
     ax.errorbar(xk - 0.04, var_means, yerr=[var_lo, var_hi], fmt="-o", color="#d62728", capsize=3.5, label="Distinct HMM concepts (Variety)")

@@ -10,7 +10,7 @@ Across $129$ pre-registered normalized-Fisher cosine decompositions (\texttt{PRE
 \subsection*{Results}
 \FitWidth{\begin{tabular}{@{}l l r r r@{}}
 \toprule
-Hypothesis / Scope & Metric (Denominator) & Measured Value (`95\%` CI) & Raw / Holm $p$ & Verdict \\ \midrule
+Hypothesis / Scope & Metric (Denominator) & Measured Value (95\% CI) & Raw / Holm $p$ & Verdict \\ \midrule
 \texttt{H17-A1} (4 probes, $n=8$ real) & Mean \texttt{emb\_pct}: tied GPT-2 / Pythia / Qwen / untied GPT-2 & $95.17\%$ / $91.04\%$ / $79.05\%$ / $57.99\%$ $[53.08, 62.89]$ & $0.0305$ / $0.1221$ & Not confirmed \\
 \texttt{H17-A2} (4 probes, $N=15$) & $\min(\text{real}) - \mathrm{UB}$ \texttt{blocks}-only (Pythia worst case) & $-0.03349$ $[-0.06531, -0.00168]$ (3/4 probes $>0$) & $0.0404$ / $0.1221$ & Not confirmed \\
 \texttt{H17-B1} (GPT-2, $n=11$ real) & $0$-ep vs.\ $5$-ep full: $\rho$ / $r$ / $\mathrm{ICC}(A,1)$ / speedup & $+0.9727$ / $+0.9973$ / $0.7621$ / $6.95\times$ ($211.7$\,s vs.\ $1{,}471.8$\,s) & $4.00\text{e-}5$ / $2.00\text{e-}4$ & \textbf{Confirmed} \\
