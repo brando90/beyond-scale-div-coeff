@@ -39,7 +39,7 @@ Sorted by relevance to the revision. Intervals are 95% and use the units in the 
 | 11 | [`08_ce_slice_decomposition/`](experiments/08_ce_slice_decomposition/results_summary.md) · [`4899d07`](https://github.com/brando90/beyond-scale-div-coeff/commit/4899d07) | Does C4 have enough patent passages to estimate a domain effect? | 6 patent passages among 20,000. Insufficient for the planned comparison. | Excluded, see §3.12 for balanced slices |
 | 12 | [`12_epiplexity_and_diversity_lit_review_start_28Nov2026/`](experiments/12_epiplexity_and_diversity_lit_review_start_28Nov2026/results.md) · [`7aa9954`](https://github.com/brando90/beyond-scale-div-coeff/commit/7aa9954) | How does the coefficient relate to other diversity measures? | Literature and bibliography audit. No statistical test. | §4 and related work appendix |
 
-The [integrity audit](experiments/DATA_INTEGRITY_2026-07-22_corrupt_mix_evals.md) explains the two excluded checkpoints. See the [submission record](experiments/09_tmlr_submission/decision.md), [full historical index](https://github.com/brando90/beyond-scale-div-coeff/blob/9718ef9/README.md#ranked-experiment-impact-guide-sorted-highest-to-lowest-paper-impact--as-of-12-29-2026) and [experiment directory](experiments/) for earlier pipelines, superseded baselines and planning files.
+The [integrity audit](experiments/DATA_INTEGRITY_2026-07-22_corrupt_mix_evals.md) explains the two excluded checkpoints. See the [submission record](experiments/09_tmlr_submission/decision.md), [full historical index](https://github.com/brando90/beyond-scale-div-coeff/blob/9718ef9/README.md) and [experiment directory](experiments/) for earlier pipelines, superseded baselines and planning files.
 
 ---
 

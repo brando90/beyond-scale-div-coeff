@@ -2,13 +2,14 @@
 %% result-date: 12-30-2026
 %% result-time: 18:44
 %% experiment: 18_matched_token_order_and_domain_separation_start_30Dec2026
-%% headline: In 20,480 passages, Task2Vec distinguishes original and shuffled batches, yet mean within-source diversity changes by only -0.00002 with five adaptation epochs. The blocks-only domain gap falls from 0.03167 to 0.02180.
+%% headline: Shuffling 20,480 passages reduces within-source distance for blocks alone. The full mean barely changes.
 
 \subsection*{What changes when the tokens stay the same?}
 We shuffled the interior tokens of each of $20{,}480$ distinct truncated patent and biomedical passages, preserving the endpoints, length and all unigram counts.
 Every passage changed, and all $61{,}440$ passage, prefix and target histogram checks passed.
 A five-epoch GPT-2 probe distinguished shuffled batches from original ones within each source.
-The full mean within-source distance, however, was almost unchanged at $0.22309$ before and $0.22307$ after shuffling.
+The mean within-source distance fell from $0.01800$ to $0.01467$ for blocks alone ($-0.00333$ $[-0.00413,-0.00266]$).
+With all filters it was $0.22309$ before and $0.22307$ after shuffling.
 
 \subsection*{Four preregistered contrasts}
 % Provenance: Experiment 18 summary.json primary, estimates and diagnostics, quartets.csv.
@@ -31,7 +32,7 @@ The one-sided exact sign tests each gave $p=1/1024$ before Holm correction acros
 The marginal intervals for means resample whole groups $20{,}000$ times with seed $180042$.
 
 \subsection*{What the result does and does not establish}
-The within-source change with adaptation was $-0.00002$ $[-0.00082,0.00064]$, compared with $+0.02306$ $[0.02209,0.02392]$ for the frozen probe.
+The full-filter within-source change with adaptation was $-0.00002$ $[-0.00082,0.00064]$, compared with $+0.02306$ $[0.02209,0.02392]$ for the frozen probe.
 These descriptive changes use the prespecified pairs.
 The mean proportion of distinct bigrams also changed ($0.585$ to $0.818$).
 Order sensitivity alone cannot establish semantic validity or a downstream advantage over inexpensive lexical statistics.

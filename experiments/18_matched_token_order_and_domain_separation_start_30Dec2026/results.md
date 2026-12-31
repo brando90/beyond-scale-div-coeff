@@ -6,7 +6,7 @@
 
 **Last updated:** 12-30-2026 18:44 CST
 
-As of 12-30-2026 18:44 CST, the full five-epoch GPT-2 distance distinguished original from shuffled batches in all ten groups, yet average within-source diversity barely changed (−0.00002, 95% interval [−0.00082, +0.00064]). The blocks-only patent–biomedical gap fell from 0.03167 to 0.02180. All four prespecified contrasts were positive in 10/10 groups each (Holm-adjusted p = 0.00390625 each).
+After five epochs of adaptation, GPT-2 distinguished original from shuffled batches in all ten groups. For blocks alone, the average within-source distance fell from 0.01800 to 0.01467 (change −0.00333, 95% interval [−0.00413, −0.00266]). With all filters it barely changed (−0.00002 [−0.00082, +0.00064]). The blocks-only patent–biomedical gap fell from 0.03167 to 0.02180. All four prespecified contrasts were positive in 10/10 groups each (Holm-adjusted p = 0.00390625 each).
 
 | Phase | Status | Count |
 |---|---|---:|
@@ -16,7 +16,7 @@ As of 12-30-2026 18:44 CST, the full five-epoch GPT-2 distance distinguished ori
 
 ## What the four tests measure
 
-We used the 20 original batches of 512 passages per source from Experiment 17. For each passage we shuffled the interior tokens once, keeping both endpoints, padding and batch assignment fixed. Each group (quartet) contains two consecutive patent batches and two consecutive biomedical batches. All 40 batches appear in exactly one quartet.
+We used the 20 original batches of 512 passages per source from Experiment 17’s eleven-corpus run. The earlier cross-domain comparison used the first ten batches per source by design ([sampling code](../17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026/run_exp17_gpu.py#L525-L557)). That run did not record cache hashes, so we cannot verify historical byte identity. Treat these samples as overlapping. We recomputed both orders with fresh paired seeds. For each passage we shuffled the interior tokens once, keeping both endpoints, padding and batch assignment fixed. Each group (quartet) contains two consecutive patent batches and two consecutive biomedical batches. All 40 batches appear in exactly one quartet.
 
 The **order contrast** compares two different batches from the same source. We average the two original–shuffled distances and subtract the average of the original–original and shuffled–shuffled distances, then average the result across sources. No passage is compared directly with its shuffled copy. This contrast measures whether the two orders are distinguishable. The change in the diversity coefficient instead compares shuffled–shuffled against original–original distances.
 

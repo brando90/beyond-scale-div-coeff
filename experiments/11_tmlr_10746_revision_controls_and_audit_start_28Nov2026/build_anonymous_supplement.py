@@ -46,6 +46,7 @@ FORBIDDEN_PATTERNS = [
     r"QA_agy",
     r"ICML\s*2027",
     r"Stanford\s+Network\s+Analysis",
+    r"\bSNAP\b",
     r"\bmercury[12]\b",
     r"\bskampere[123]\b",
     r"whale\.stanford",
@@ -68,7 +69,8 @@ EXP18_README_BULLET = (
     "collection and analysis scripts, receipts, distances, quartet contrasts and summary. "
     "Run `python3 -m pytest -q` from the extracted archive root to include `tests/test_exp18_order.py` "
     "and the earlier controls. Run `python3 exp18/verify_numbers.py` for offline replay from distances and `python3 exp18/plot.py` to plot them. Collecting new "
-    "vectors requires the original input caches, cached model and a GPU."
+    "vectors requires the original input caches, cached model and a GPU. The archive omits the ten "
+    "raw vector files. Recomputing distances from vectors requires those files."
 )
 
 
@@ -133,6 +135,8 @@ def build_and_verify() -> None:
             if name.startswith("src/diversity/"):
                 continue
             raw = zf.read(name)
+            if name == "section3_13_controls/wte_layer_anatomy/analyze_and_plot_exp16.py":
+                raw = raw.replace(b"extracted from SNAP Exp 11", b"extracted from Exp 11")
             if name == "README.md":
                 raw = update_zip_readme(raw.decode("utf-8")).encode("utf-8")
             if name.startswith("code/") and name.endswith(".py"):

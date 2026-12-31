@@ -8,8 +8,8 @@
 4 & 12-14-2026 & 14 & Verdict AMBIGUOUS (manipulation check failed: gap -0.0193 draw 0, +0.0096 draw 1 < 0.012); secondary sweep replicates p=0.5 mixture C4 win (-0.105 nats vs PubMed). \\
 5 & 12-21-2026 & 15 & Verdict AMBIGUOUS (gate failed: 0/6 pairs passed, need >=4); all 6/6 Task2Vec gaps reversed (-0.0081 to -0.0090, all CIs < 0); no LM trained. \\
 6 & 12-28-2026 & 16 & All wte rows supply 94.9--96.7\% of GPT-2 Task2Vec (70.6--76.0\% disjoint XOR; f\_XOR r=0.9947, rho=1.0000) and 98.2--111.4\% of Exp 15's 6/6 reversal (81.0--91.2\% XOR); blocks-only drops UB below all real corpora (0.00747). \\
-7 & 12-29-2026 & 17 & Pre-registered 129-run Fisher study (2/6 Holm-confirmed): 0-epoch frozen GPT-2 matches 5-epoch full Task2Vec (r=0.9973, rho=0.9727) 6.95x faster while blocks-only shifts (rho=0.355), untying lm\_head drops GPT-2 wte share 95.2\%->58.0\%, Pythia-160M falsifies universal blocks-only UB rejection (0.0475>0.0164), and cross-domain blocks-only is 2.72x within-domain (exact p=1.08e-5). \\
-8 & 12-30-2026 & 18 & In 20,480 passages, Task2Vec distinguishes original and shuffled batches, yet mean within-source diversity changes by only -0.00002 with five adaptation epochs. The blocks-only domain gap falls from 0.03167 to 0.02180. \\
+7 & 12-29-2026 & 17 & A frozen GPT-2 probe ranks 11 corpora similarly at 6.95 times the speed. Two of six adjusted tests met their criteria. \\
+8 & 12-30-2026 & 18 & Shuffling 20,480 passages reduces within-source distance for blocks alone. The full mean barely changes. \\
 \bottomrule
 \end{longtable}
 
@@ -44,7 +44,7 @@
 \input{results/16_wte_support_anatomy}
 
 \clearpage
-\section{Cross-Probe Weight-Tying Fisher Anatomy, 0-Epoch Frozen-Probe Speedup, and Non-Lexical Curvature Regimes (12-29-2026)}
+\section{Weight tying, frozen probes and batch composition}
 \ResultMeta{7}{17}{12-29-2026 23:10}{17_cross_probe_head_ablation_and_non_lexical_fisher_regimes_start_29Dec2026}
 \input{results/17_cross_probe_ablation_and_regimes}
 
