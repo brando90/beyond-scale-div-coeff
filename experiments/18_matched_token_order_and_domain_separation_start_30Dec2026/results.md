@@ -2,15 +2,17 @@
 
 **Doc link:** <https://github.com/brando90/beyond-scale-div-coeff/blob/main/experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/results.md>
 
-**Status:** PREPARED
-**Last updated:** 12-30-2026 18:29 CST
+**Status:** RUNNING (started 12-30-2026 18:30 CST)
+**Last updated:** 12-30-2026 18:31 CST
 
 As of 12-30-2026 18:29 CST, [the analysis plan](https://github.com/brando90/beyond-scale-div-coeff/commit/76254fb) is frozen. We test order sensitivity on the same patent and biomedical passages with token counts fixed.
 
 | Phase | Status | Count |
 |---|---|---:|
 | Source checksums | DONE | 2/2 |
-| Matched probe vectors | PENDING | 0/160 |
+| Matched probe vectors | IN PROGRESS | 8/160 |
 | Primary tests | PENDING | 0/4 |
 
-**TLDR-end:** [beyond-scale-div-coeff: Wave 3] Awaiting paired measurements.
+As of 12-30-2026 18:31 CST, all eight workers launched in bsdc18_order on empty mercury2 devices 0–7. The first eight natural-order fits finished. One took 66.1 seconds with a 3,852 MiB peak. No tests run yet.
+
+**TLDR-end:** [beyond-scale-div-coeff: Wave 3] Collection in progress.
