@@ -14,6 +14,8 @@ Under revision at **Transactions on Machine Learning Research (TMLR, submission 
 
 ---
 
+[Experiment 18](experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/PREREG.md) tests whether Task2Vec detects token order and whether the patent–biomedical gap survives shuffling each passage at fixed unigram counts.
+
 ## Ranked Experiment-Impact Guide (Sorted Highest-to-Lowest Paper Impact — As of `12-29-2026`)
 
 *All `18` ranked rows covering `22` experiment directories (`00`–`17`, legacy `02_div_vs_llm_bench`, `03_end_to_end_div_pipeline`, and `2024`/`notes_2022_2023` archives) plus `1` standalone data-integrity report, sorted highest-to-lowest contribution to the TMLR `#10746` manuscript.*
