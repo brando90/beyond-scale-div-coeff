@@ -2,9 +2,9 @@
 
 **Doc link:** <https://github.com/brando90/beyond-scale-div-coeff/blob/main/experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/results.md> · [Companion Google Doc](https://docs.google.com/document/d/1xkrHND0Jw6Dhm1UG9X6zZlqwuYYkiQKDUgd9i9EI898/edit)
 
-**Status:** Measurements complete. Started 12-30-2026 18:30 CST.
+**Status:** Complete. Measurements ran from 18:30 to 18:43 CST on 12-30-2026.
 
-**Last updated:** 12-30-2026 18:44 CST
+**Last updated:** 12-30-2026 18:58 CST
 
 After five epochs of adaptation, GPT-2 distinguished original from shuffled batches in all ten groups. For blocks alone, the average within-source distance fell from 0.01800 to 0.01467 (change −0.00333, 95% interval [−0.00413, −0.00266]). With all filters it barely changed (−0.00002 [−0.00082, +0.00064]). The blocks-only patent–biomedical gap fell from 0.03167 to 0.02180. All four prespecified contrasts were positive in 10/10 groups each (Holm-adjusted p = 0.00390625 each).
 
@@ -58,5 +58,13 @@ The full within-source change was +0.02306 [0.02209, 0.02392] for the frozen pro
 [Protocol](PREREG.md) · [Collector](https://github.com/brando90/beyond-scale-div-coeff/blob/0ff3786/experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/collect.py) · [Replay instructions](README.md) · [Receipts](receipts.json) · [Raw vectors](vectors/) · [Distances](distances.json) · [Quartet rows](quartets.csv) · [All estimates](summary.json) · [Verifier](verify_numbers.py)
 
 PyTorch 2.10.0+cu128, Transformers 4.57.6, NumPy 2.2.6. Eight free RTX A4000 cards ran the matched cells in parallel, with 1.70 summed device-hours inside the measurement loop and 3862 MiB maximum allocated per worker. New paid API spend $0.00. No protocol changes.
+
+## Revision and verification
+
+[Revised packet commit](https://github.com/brando90/beyond-scale-div-coeff/commit/36b9b862aeb0a43860bc5006255e417da67e3122) · [TMLR §3.14 and Table 5](../../paper_latex/TMLR_2026_BeyondScale/main.pdf) · [DMLR mirror](../../paper_latex/DMLR_2026_BeyondScale/00_dmlr_beyond_scale.pdf) · [Technical report](../../paper_latex/mega_tech_report/mega_tech_report.pdf) · [Response draft](../11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/openreview_revision_response.md) · [Anonymous supplement](../11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/tmlr_10746_anonymous_supplementary.zip)
+
+[Light QA](qa/light_qa_12-30-2026.md) used Stanford Claude Opus 5.5, 1 model, 1 stage. The builder addressed four findings and reran the checks. All 16 tests passed in both the repository and a fresh archive extraction. The [revision verifier](qa/verify_revision.py) checked the numbers in all three PDFs. No upload to OpenReview was made.
+
+The eight GPU workers exited and released their devices. The initial estimate for the wave was 60 ± 20 minutes. Collection, review and verification took about 34 minutes from the 18:24 CST start. No queued jobs remain.
 
 **TLDR-end:** [beyond-scale-div-coeff: Wave 3] All four tests met their criteria. The order effect does not establish that selecting higher-scoring text improves training.
