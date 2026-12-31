@@ -20,6 +20,8 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass[twoside,11pt]{article}
+% Load float before hyperref so each caption has one destination.
+\usepackage{float}
 \usepackage{dmlr2e}
 
 % Optional math commands from https://github.com/goodfeli/dlbook_notation
@@ -54,7 +56,7 @@
   \name Brando Miranda\thanks{Correspondence to: \texttt{brando9@stanford.edu} and \texttt{sanmi@stanford.edu}} \AND \name Alycia Lee \AND \name Sudharsan Sundar \AND \name Elyas Obbad \AND \name Allison Casasola \AND \name Rylan Schaeffer \AND
   \name Sanmi Koyejo \\
   \addr Department of Computer Science, Stanford University, Stanford, CA 94305, USA \\
-  \texttt{\{brando9, alylee15, sjsundar, eobbad, allyc, rschaef, sanmi\}@stanford.edu} }
+  $\{$\texttt{brando9, alylee15, sjsundar, eobbad, allyc, rschaef, sanmi}$\}$\texttt{@stanford.edu} }
 
 \editor{Handling Editor: TBD}
 

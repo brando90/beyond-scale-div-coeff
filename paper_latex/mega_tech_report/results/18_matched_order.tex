@@ -1,0 +1,43 @@
+%% title: Token order at fixed unigram counts
+%% result-date: 12-30-2026
+%% result-time: 18:44
+%% experiment: 18_matched_token_order_and_domain_separation_start_30Dec2026
+%% headline: In 20,480 passages, Task2Vec distinguishes original and shuffled batches, yet mean within-source diversity changes by only -0.00002 with five adaptation epochs. The blocks-only domain gap falls from 0.03167 to 0.02180.
+
+\subsection*{What changes when the tokens stay the same?}
+We shuffled the interior tokens of each of $20{,}480$ distinct truncated patent and biomedical passages, preserving the endpoints, length and all unigram counts.
+Every passage changed, and all $61{,}440$ passage, prefix and target histogram checks passed.
+A five-epoch GPT-2 probe distinguished shuffled batches from original ones within each source.
+The full mean within-source distance, however, was almost unchanged at $0.22309$ before and $0.22307$ after shuffling.
+
+\subsection*{Four preregistered contrasts}
+% Provenance: Experiment 18 summary.json primary, estimates and diagnostics, quartets.csv.
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Contrast & Mean & 95\% interval & Positive & Holm $p$ \\
+\midrule
+Order, blocks only & $0.04934$ & $[0.04878, 0.04994]$ & $10/10$ & $0.00391$ \\
+Order, full & $0.03584$ & $[0.03546, 0.03623]$ & $10/10$ & $0.00391$ \\
+Drop in block gap & $0.00986$ & $[0.00964, 0.01012]$ & $10/10$ & $0.00391$ \\
+Shuffled block gap & $0.02180$ & $[0.02132, 0.02237]$ & $10/10$ & $0.00391$ \\
+\bottomrule
+\end{tabular}
+
+Each group contains two disjoint batches of $512$ passages from each source.
+Within a source, the order contrast subtracts the average same-order distance from the average mixed-order distance between the two batches.
+The domain gap subtracts the two within-source distances, averaged, from the mean of the four cross-source distances.
+The blocks-only gap fell from $0.03167$ to $0.02180$.
+The one-sided exact sign tests each gave $p=1/1024$ before Holm correction across four tests at $0.05$.
+The marginal intervals for means resample whole groups $20{,}000$ times with seed $180042$.
+
+\subsection*{What the result does and does not establish}
+The within-source change with adaptation was $-0.00002$ $[-0.00082,0.00064]$, compared with $+0.02306$ $[0.02209,0.02392]$ for the frozen probe.
+These descriptive changes use the prespecified pairs.
+The mean proportion of distinct bigrams also changed ($0.585$ to $0.818$).
+Order sensitivity alone cannot establish semantic validity or a downstream advantage over inexpensive lexical statistics.
+The intervals are conditional on two sources, one permutation per passage and one probe seed per batch.
+
+\subsection*{Reproduction}
+All $160$ tied GPT-2 vectors used float32, zero or five epochs, and aligned Monte Carlo targets.
+The run used PyTorch 2.10.0 and Transformers 4.57.6.
+See the \href{https://github.com/brando90/beyond-scale-div-coeff/blob/76254fb/experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/PREREG.md}{preregistration}, \href{https://github.com/brando90/beyond-scale-div-coeff/blob/b932f6a/experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/results.md}{measurements and replay scripts} and \href{https://docs.google.com/document/d/1xkrHND0Jw6Dhm1UG9X6zZlqwuYYkiQKDUgd9i9EI898/edit}{companion document}.

@@ -133,7 +133,7 @@ Epiplexity \citep{finzi2026epiplexity} makes a closely related split for a compu
 The diversity coefficient makes this distinction operational: the maximum-entropy dataset serves only as a conceptual upper reference point (approximately 0.4), and all real, structured corpora we measure fall strictly below it while still ordering sensibly among themselves (Table~\ref{tab:div}).
 
 \textbf{Token entropy is blind to sequence structure.} Token-level $H$ is a functional of the marginal unigram frequency histogram alone, and is therefore invariant to arbitrary permutations of tokens within and across sequences.
-Randomly shuffling every token of C4 destroys its sequence-level syntax and semantics yet leaves its token entropy exactly unchanged.
+In Section~\ref{sec:matched_order}, we disrupt order in patent and biomedical passages while preserving every unigram count, so token entropy is identical by construction.
 Extending to $n$-gram entropies only moves this limitation to length-$n$ contexts, whose possible outcomes grow as $|V|^n$, and remains brittle to paraphrasing for the reasons given in Section~\ref{appendix:token_brittleness}.
 
 \textbf{Practical entropy-rate estimation still requires a sequence model.} The relevant sequence-level quantity is the entropy rate of the text distribution.

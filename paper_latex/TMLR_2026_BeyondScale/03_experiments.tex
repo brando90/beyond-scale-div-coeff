@@ -239,7 +239,7 @@ Using the exact same $10{,}240$ cached documents ($5{,}120$ \textsc{USPTO} $+$ $
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.68\linewidth]{plots/exp11_a3_batching_control.png}
-\caption{\textbf{Batch construction shifts measured Task2Vec diversity across the exact same $10{,}240$ \textsc{USPTO+PubMed} documents from $0.1811$ to $0.2435$.} Error bars show $95\%$ batch-jackknife confidence intervals ($N=20 \times 512$).
+\caption{\textbf{Batch construction shifts measured Task2Vec diversity across the same $10{,}240$ USPTO+PubMed documents from $0.1811$ to $0.2435$.} Error bars show $95\%$ batch-jackknife confidence intervals ($N=20 \times 512$).
 Standardized random batch shuffling is required when comparing diversity coefficients across corpora.}
 \label{fig:exp11_a3_batching_control}
 \end{figure}
@@ -396,24 +396,24 @@ verified across all $51$ GPT-2 Fisher analyses ($48$ unique saved matrix files: 
     At the same time, under uniform $50/50$ interleaving, \textsc{USPTO+PubMed} ($0.00951 \pm 0.00018$) lies between \textsc{PubMed} ($0.00894$) and \textsc{USPTO} ($0.01014$) on \texttt{blocks} alone, showing that full Task2Vec's strict mixture gain over \textsc{USPTO} ($+0.01905$) arises from \texttt{wte} ($104.0\%$ of the difference: $68.5\%$ disjoint XOR, $34.5\%$ shared active \texttt{wte}, $1.0\%$ below-threshold) rather than non-embedding curvature expansion.
 \end{enumerate}
 
-\paragraph{Pre-registered cross-probe weight-tying anatomy, $0$-epoch speedup, and non-lexical curvature regimes.}
+\paragraph{Pre-registered cross-probe weight-tying anatomy, $0$-epoch speedup, and batch composition.}
 To test whether token-embedding dominance and \texttt{blocks}-only uniform-noise rejection generalize across untied and large-vocabulary probes, whether $0$-epoch frozen-probe extraction eliminates the $5$-epoch runtime bottleneck, and whether non-embedding blocks detect task structure when lexical XOR or document pools are held fixed, we pre-registered six two-sided primary hypotheses under step-down Holm--Bonferroni family-wise error control ($\alpha = 0.05$, $M = 6$) before executing $129$ Fisher decompositions under exact aligned Monte Carlo targets (\texttt{legacy\_shift\_mc\_targets=False}, maximum algebraic identity error $9.58 \times 10^{-16}$ across all $129$ runs; Figure~\ref{fig:exp17_cross_probe_and_regimes}).
-Two hypotheses are confirmed and four are falsified, sharpening both the mechanism and limits of Task2Vec:
+Two hypotheses met their prespecified criteria. The other four did not.
 \begin{enumerate}
     \item \textbf{Weight-tying output-head mechanism across four probe configurations (\texttt{H17-A1} not confirmed, $p_{\mathrm{Holm}} = 0.122$):} Across the eight shared real corpora of Table~\ref{tab:probe_sensitivity} ($N = 15 \times 512$, $5$ epochs), mean token-embedding share exceeds $75\%$ on weight-tied GPT-2 ($95.17\%$, $95\%$ $t_7$ CI $[94.24\%, 96.11\%]$), natively untied Pythia-160M ($91.04\%$ $[89.69\%, 92.38\%]$, $0$ non-input-prefix active rows), and tied Qwen2.5-0.5B ($79.05\%$ $[75.51\%, 82.60\%]$, $t_7 = +2.70, p_{\mathrm{raw}} = 0.0305$), where $348{,}032$ block filters raise Transformer-block share to $16.17\%\text{--}28.18\%$ and parameter-free $f_{\mathrm{XOR,arch}}^{(m)}$ predicts the observed $2.97\times$ GPT-2/Qwen2.5-0.5B scale ratio within $1.8\%$ ($2.92\times$).
-    However, cloning \texttt{lm\_head.weight} into an untied parameter on identical GPT-2 weights and batches (\texttt{gpt2\_untied}) eliminates all non-input-prefix active rows ($100.0\%$ input-prefix subset, $\mathrm{LB}$ \texttt{wte} $= 0.00\%$) and drops mean \texttt{wte} share by $-37.2$ percentage points to \textbf{$57.99\%$ $[53.08\%, 62.89\%]$} ($t_7 = -8.20$ vs.\ $75\%$; Figure~\ref{fig:exp17_cross_probe_and_regimes}A).
-    A $2 \times 2$ $\{\text{tied}, \text{untied}\} \times \{0\text{-epoch}, 5\text{-epoch}\}$ GPT-2 factorial ($95.86\%$ vs.\ $95.17\%$ tied; $57.21\%$ vs.\ $57.99\%$ untied) proves causally that shared output-head softmax gradients (\texttt{wte.weight is lm\_head.weight})---rather than $5$-epoch head weight drift---drive the $+38$ percentage-point jump in standard GPT-2.
+    However, cloning \texttt{lm\_head.weight} into an untied parameter on identical GPT-2 weights and batches (\texttt{gpt2\_untied}) eliminates all non-input-prefix active rows ($100.0\%$ input-prefix subset, $\mathrm{LB}$ \texttt{wte} $= 0.00\%$) and reduces mean \texttt{wte} share by $37.2$ percentage points to \textbf{$57.99\%$ $[53.08\%, 62.89\%]$} ($t_7 = -8.20$ vs.\ $75\%$; Figure~\ref{fig:exp17_cross_probe_and_regimes}A).
+    A $2 \times 2$ $\{\text{tied}, \text{untied}\} \times \{0\text{-epoch}, 5\text{-epoch}\}$ GPT-2 factorial ($95.86\%$ vs.\ $95.17\%$ tied; $57.21\%$ vs.\ $57.99\%$ untied) shows that the large difference persists even without adaptation, consistent with shared output-head gradients.
     \item \textbf{\texttt{Blocks}-only uniform-noise rejection is not probe-universal (\texttt{H17-A2} not confirmed, $p_{\mathrm{Holm}} = 0.122$):} Excluding embeddings places $\mathrm{UB}$ strictly below all eight real corpora on GPT-2 ($0.01196 < 0.01683\text{--}0.02075, p = 6.12 \times 10^{-11}$), \texttt{gpt2\_untied} ($0.01192 < 0.01720\text{--}0.01867, p = 5.14 \times 10^{-16}$), and Qwen2.5-0.5B ($0.01463 < 0.01661\text{--}0.02711, p = 0.00138$), \textbf{but fails on Pythia-160M} ($\mathrm{UB} = 0.04748$ $[0.01567, 0.07930] > 0.01399\text{--}0.01644, p = 0.0404$), with modest cross-architecture \texttt{blocks}-only rank correlations ($\rho = 0.381\text{--}0.690$).
     \item \textbf{$0$-epoch frozen-probe speedup for full Task2Vec vs.\ adaptation-dependent \texttt{blocks}-only (\texttt{H17-B1} confirmed, $p_{\mathrm{Holm}} = 2.00 \times 10^{-4}$; \texttt{H17-B2} not confirmed, $p_{\mathrm{Holm}} = 0.291$):} Across all eleven real corpora on a single RTX~A4000 ($N = 20 \times 512$), $0$-epoch frozen-probe extraction matches $5$-epoch full Task2Vec at \textbf{$r = 0.9973$, $\rho = 0.9727$, $\tau = 0.9273$} ($\mathrm{ICC}(A,1) = 0.762$, mean bias $+0.0239$) while cutting median runtime \textbf{$6.95\times$ from $1{,}471.8$\,s to $211.7$\,s} (Figure~\ref{fig:exp17_cross_probe_and_regimes}B; across the eight shared corpora, $\rho = 0.976\text{--}1.000$ on all four probes, with $\mathrm{ICC}(A,1) = 0.972\text{--}0.999$ and $\mathrm{MAE} < 0.0009$ on untied probes).
-    By contrast, $0$-epoch vs.\ $5$-epoch \texttt{blocks}-only agreement drops to $\rho = 0.355$ ($r = 0.600, \tau = 0.236$) on GPT-2 ($\rho = 0.119$ on Pythia-160M, $0.643$ on \texttt{gpt2\_untied}, $1.000$ on Qwen2.5-0.5B), demonstrating that $5$-epoch head adaptation is redundant for \texttt{wte}-dominated full Task2Vec rankings yet materially reshapes deeper Transformer-block curvature.
+    By contrast, $0$-epoch vs.\ $5$-epoch \texttt{blocks}-only agreement drops to $\rho = 0.355$ ($r = 0.600, \tau = 0.236$) on GPT-2 ($\rho = 0.119$ on Pythia-160M, $0.643$ on \texttt{gpt2\_untied}, $1.000$ on Qwen2.5-0.5B), showing that adaptation changes the block rankings more than the full rankings in this comparison.
     \item \textbf{Zero-XOR synthetic grammars and fixed-corpus cross-domain curvature (\texttt{H17-C1} not confirmed, $p_{\mathrm{Holm}} = 0.291$; \texttt{H17-C2} confirmed, $p_{\mathrm{Holm}} = 6.50 \times 10^{-5}$):} Across all $17$ document-grouped $50$-symbol GINC conditions ($N = 15 \times 128$), batch-pair lexical and Fisher \texttt{wte} XOR are identically $0.00$ and the $12$ Transformer blocks supply \textbf{$99.51\%\text{--}99.58\%$} of full Task2Vec, remaining duplication-invariant ($\Delta_{K=20 - K=1} = -0.00008$ $[-0.00160, +0.00144]$) and separating HMM disparity ($\Delta_{\varepsilon=1 - 0} = +0.00333$ $[0.00202, 0.00463], p = 2.90 \times 10^{-5}$) and $K \in \{2, 5, 20\}$, though our pre-registered $K=10 - K=1$ contrast exhibits wide batch-jackknife variance under aligned zero-mean Fisher ($+0.01345$ $[-0.00526, +0.03216], t_{14.0} = +1.54, p = 0.146$; Figure~\ref{fig:exp17_cross_probe_and_regimes}C).
-    On the fixed $10{,}240$ \textsc{USPTO+PubMed} documents ($N = 20 \times 512$), \textbf{cross-domain \textsc{USPTO}$\times$\textsc{PubMed} \texttt{blocks}-only distance ($0.04892$) is $2.72\times$ mean within-domain distance ($0.01797$: $0.01885$ \textsc{USPTO}, $0.01710$ \textsc{PubMed}; $\Delta = +0.03094$, exact $\binom{20}{10}$ two-sided permutation $p = 2 / 184{,}756 = 1.08 \times 10^{-5}$)} and semantic clustering raises \texttt{blocks}-only $2.38\times$ ($0.01699 \to 0.04047, p = 1.44 \times 10^{-8}$; Figure~\ref{fig:exp17_cross_probe_and_regimes}D), confirming that Transformer blocks carry strong cross-domain curvature that uniform $50/50$ batch interleaving averages away.
+    On the fixed $10{,}240$ \textsc{USPTO+PubMed} documents ($N = 20 \times 512$), \textbf{cross-domain USPTO$\times$PubMed \texttt{blocks}-only distance ($0.04892$) is $2.72\times$ mean within-domain distance ($0.01797$: $0.01885$ USPTO, $0.01710$ PubMed; $\Delta = +0.03094$, exact $\binom{20}{10}$ two-sided permutation $p = 2 / 184{,}756 = 1.08 \times 10^{-5}$)} and semantic clustering raises \texttt{blocks}-only $2.38\times$ ($0.01699 \to 0.04047, p = 1.44 \times 10^{-8}$; Figure~\ref{fig:exp17_cross_probe_and_regimes}D), showing that the measured domain contrast depends on how documents are grouped.
 \end{enumerate}
 
 \begin{figure*}[h]
 \centering
 \includegraphics[width=\textwidth]{plots/exp17_cross_probe_ablation_and_regimes.png}
-\caption{\textbf{Pre-registered cross-probe weight-tying decompositions, $0$-epoch frozen-probe runtime ablation, and non-lexical curvature controls ($129$ Fisher decompositions under aligned Monte Carlo targets) isolate when head adaptation and Transformer-block curvature matter.}
+\caption{\textbf{Pre-registered cross-probe weight-tying decompositions, $0$-epoch frozen-probe runtime ablation, and batch composition controls ($129$ Fisher decompositions under aligned Monte Carlo targets) isolate when head adaptation and Transformer-block curvature matter.}
 (A) Mean additive coordinate shares across eight shared real corpora ($N = 15 \times 512$, $5$ epochs): token embeddings exceed $75\%$ on tied GPT-2 ($95.2\%$), untied Pythia-160M ($91.0\%$), and tied Qwen2.5-0.5B ($79.1\%$), but drop to $58.0\%$ when \texttt{lm\_head} is untied from \texttt{wte} on GPT-2 (\texttt{H17-A1} not confirmed).
 (B) Across eleven real corpora on an RTX~A4000 ($N = 20 \times 512$), $0$-epoch frozen-probe GPT-2 matches $5$-epoch full Task2Vec rankings ($r = 0.9973, \rho = 0.9727$) at a $6.95\times$ speedup ($211.7$\,s vs.\ $1{,}471.8$\,s; \texttt{H17-B1} confirmed), whereas \texttt{blocks}-only shifts ($\rho = 0.355$; \texttt{H17-B2} not confirmed).
 (C) On $50$-symbol GINC grammars with zero lexical XOR, Transformer blocks supply $99.5\%$ of Task2Vec and remain duplication-invariant, though $K=10$ vs.\ $K=1$ has wide jackknife variance ($p = 0.15$; \texttt{H17-C1} not confirmed).
@@ -422,3 +422,44 @@ Two hypotheses are confirmed and four are falsified, sharpening both the mechani
 \end{figure*}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Does Task2Vec detect token order at fixed unigram counts?}
+\label{sec:matched_order}
+% Provenance: Experiment 18, PREREG.md, receipts.json, quartets.csv and summary.json, primary H1--H4.
+Patent and biomedical batches differ in vocabulary as well as in token order.
+To separate these factors, we took the same $20$ batches of $512$ passages per source used in the corpus comparison and randomly permuted the interior tokens of each truncated passage once.
+Keeping the first and last tokens fixed preserved the token counts in both the input prefixes and the observed next-token targets.
+We kept each mask and batch assignment fixed, paired random seeds across orders, and adapted a fresh copy of the tied GPT-2 head for five epochs per batch.
+All $20{,}480$ passages changed and all $61{,}440$ histogram checks passed.
+
+We formed ten disjoint groups of four batches, two per source.
+Within a source, let $d_{ab}$ denote the distance between its first batch in order $a$ and its second in order $b$, where $N$ denotes original and $S$ shuffled.
+The \emph{order contrast} averages $(d_{NS}+d_{SN}-d_{NN}-d_{SS})/2$ over sources.
+It asks whether batches in different orders are farther apart than batches in the same order.
+The \emph{domain gap} at each order subtracts the mean of two within-source distances from the mean of four cross-source distances.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Contrast & Mean & 95\% interval & Positive & Holm $p$ \\
+\midrule
+Order, blocks only & $0.04934$ & $0.04878, 0.04994$ & $10/10$ & $0.003906$ \\
+Order, full & $0.03584$ & $0.03546, 0.03623$ & $10/10$ & $0.003906$ \\
+Drop in block gap & $0.00986$ & $0.00964, 0.01012$ & $10/10$ & $0.003906$ \\
+Shuffled block gap & $0.02180$ & $0.02132, 0.02237$ & $10/10$ & $0.003906$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The four preregistered one-sided exact sign tests ask whether a contrast is positive in more than half the groups, with Holm correction at $0.05$.
+The intervals describe means under $20{,}000$ bootstrap resamples of whole groups and are marginal.
+They cover variation within these sources under one permutation per passage.
+
+\paragraph{Order sensitivity and within-source diversity answer different questions.}
+The blocks-only gap fell from $0.03167$ to $0.02180$, leaving substantial separation even after disruption.
+Although the full probe distinguished original from shuffled text in all ten groups, its average within-source distance barely moved ($0.22309$ original, $0.22307$ shuffled, difference $-0.00002$ $[-0.00082,0.00064]$).
+This descriptive change uses the same prespecified batch pairs.
+Without adaptation the corresponding change was $+0.02306$ $[0.02209,0.02392]$, so similar corpus rankings in Figure~\ref{fig:exp17_cross_probe_and_regimes}B need not imply similar responses to an intervention.
+The fraction of distinct adjacent token pairs also rose from $0.585$ to $0.818$.
+The intervention affects local token patterns and predictability together, leaving the relative roles of lexical and semantic structure unresolved.
