@@ -53,7 +53,7 @@ FORBIDDEN_PATTERNS = [
     r"\b(?:270656b|6db820b|3b2e16f|2efc08b)[0-9a-f]*\b",
     r"QA_codex",
     r"QA_agy",
-    r"ICML\s*2027",
+    r"ICML\W*2027",
     r"Stanford\s+Network\s+Analysis",
     r"\bSNAP\b",
     r"\bmercury[12]\b",
@@ -96,7 +96,11 @@ def sanitize_prereg_for_anonymous_zip(md_text: str) -> str:
         md_text = md_text.split("\n## 5. Accurate Venue", 1)[0].rstrip() + "\n"
     lines = []
     for line in md_text.splitlines():
-        if "github.com/brando90" in line or line.startswith("**International Conference on Machine Learning (ICML) 2027 form answer"):
+        if (
+            "github.com/brando90" in line
+            or line.startswith("**International Conference on Machine Learning (ICML) 2027 form answer")
+            or re.search(r"ICML\W*2027", line, re.IGNORECASE)
+        ):
             continue
         line = re.sub(
             r";\s*workshop precursor at Data-centric Machine Learning Research,\s*DMLR\s*@\s*ICLR\s*2024,\s*`?arXiv:2306\.13840`?",
