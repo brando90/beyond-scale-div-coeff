@@ -1,0 +1,106 @@
+{
+ "free_law": {
+  "file": "free_law/partial/train/0000.parquet",
+  "sha256": "b881ae578eb502df69b9400c1f94200a91c7b92899c9cf85d20fe74e2951bebc",
+  "cluster_sizes_desc": [
+   3037,
+   2241,
+   1941,
+   1668,
+   1126,
+   1124,
+   657,
+   494
+  ],
+  "union_sizes": [
+   3037,
+   5278,
+   7219,
+   8887,
+   10013,
+   11137,
+   11794,
+   12288
+  ],
+  "test_sha": "e93ecaa6c444cea3c4fa2d0a06fb03fe1af56c8cd74e1d90d34d14d4b1ff8a15",
+  "pool_sha": "7c0bd10ce8fcd2c3910685b9f44520e0ca91aca5e6778fc764e8e7c2465158f0"
+ },
+ "nih_exporter": {
+  "file": "nih_exporter/pile-train-00000-of-00005.parquet",
+  "sha256": "4401634f727fcd81ba1de532663db26126758f81b7c2356c5765b1b6bd9011d7",
+  "cluster_sizes_desc": [
+   2931,
+   1802,
+   1679,
+   1439,
+   1398,
+   1134,
+   1032,
+   873
+  ],
+  "union_sizes": [
+   2931,
+   4733,
+   6412,
+   7851,
+   9249,
+   10383,
+   11415,
+   12288
+  ],
+  "test_sha": "491d2bbf72471ee670858fe717b6027601b0ea03c61a5f010c3bd6a3bae9fed8",
+  "pool_sha": "c140d2163bb814dacf47dfd2d47f5d10d51d33e33304ac6511178f6b89238e5d"
+ },
+ "hacker_news": {
+  "file": "hacker_news/pile-train-00000-of-00004.parquet",
+  "sha256": "951d1ad56e796f011fe85ed6ab159596a27fda1799ce134384cf2fdb5bdb09a9",
+  "cluster_sizes_desc": [
+   2798,
+   2787,
+   1646,
+   1496,
+   1440,
+   1066,
+   851,
+   204
+  ],
+  "union_sizes": [
+   2798,
+   5585,
+   7231,
+   8727,
+   10167,
+   11233,
+   12084,
+   12288
+  ],
+  "test_sha": "b8879100222cd26d6e2249c42e42facc716b398d92a44f92459cee19bb0d68a4",
+  "pool_sha": "6577de4558916f1d84596dcaf6f39cecc48278900e1e0982b31d127dfacc639e"
+ },
+ "github": {
+  "file": "github/partial/train/0000.parquet",
+  "sha256": "a2757ad3c8cdf3a74ad9735bdb3fc4dd04c31e6f944cac361d6313eeffeb5837",
+  "cluster_sizes_desc": [
+   4217,
+   2163,
+   1886,
+   1705,
+   919,
+   752,
+   342,
+   304
+  ],
+  "union_sizes": [
+   4217,
+   6380,
+   8266,
+   9971,
+   10890,
+   11642,
+   11984,
+   12288
+  ],
+  "test_sha": "b5720c92ae9b403899b893afff6bd57da1d074ccaba1247b959e88fbd15c1d7c",
+  "pool_sha": "a67066db03908dab62c384aab92b0ec62c3d49503c868ca119a096863f72a339"
+ }
+}
