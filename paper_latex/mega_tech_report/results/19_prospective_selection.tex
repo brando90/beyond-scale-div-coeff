@@ -6,11 +6,11 @@
 
 \subsection*{Does choosing data by Task2Vec help?}
 We preregistered a selection study before downloading any data.
-It used four Pile domains new to this project in two disjoint pairs: court opinions with NIH grant abstracts, and Hacker News threads with GitHub code.
+It used two disjoint pairings of Pile domains that no earlier experiment trained on: court opinions with NIH grant abstracts, and Hacker News threads with GitHub code.
 Each domain contributed $12{,}288$ pool passages and $2{,}048$ held-out test passages, all exactly $128$ GPT-2 tokens.
 Candidate training sets sampled uniformly from the $m$ largest of eight TF-IDF $k$-means clusters ($m=1,\dots,8$; $m=8$ is random selection).
 Every candidate had $1{,}024$ passages per domain, so token budget, domain exposure and length were identical.
-There were three disjoint replicates per pair, for six units and $48$ candidates.
+There were three independently seeded replicates per pair, which can share passages, for six units and $48$ candidates.
 Each candidate was scored with the frozen GPT-2 Task2Vec coefficient (eight batches of $256$) and with unigram entropy.
 A six-layer GPT-2 was trained from scratch on each candidate for $400$ steps and evaluated on held-out loss.
 
@@ -28,10 +28,11 @@ H3: slope beyond entropy & $-0.0145$ & permutation $p=0.284$ & --- & $0.852$ \\
 \end{tabular}
 
 \subsection*{What the result does and does not establish}
-Random selection had the lowest held-out loss in $6/6$ units, as expected when test passages come from the same pools.
+Random selection had the lowest held-out loss in $6/6$ units; test passages are other documents from the same source files.
 The coefficient rose with coverage on the court-opinion pair but peaked at two clusters on the forum-and-code pair, costing $0.32$--$0.39$ nats against random selection there.
-Unigram entropy tracked loss at least as closely.
-The study used a small model, $262{,}144$ unique tokens per candidate, frozen probes and two pairs, so it does not exclude benefits at scale.
+Unigram entropy tracked loss more closely on average on the court-opinion pair (mean rank correlation $-0.952$ versus $-0.770$).
+The six random-selection embeddings first ran on different hardware from the rest; recomputing them on common hardware left every verdict unchanged (H1 $0/6$, $+0.260$ nats; gate median $0.560$).
+The study used a small model, $262{,}144$ training-token positions per candidate, frozen probes and two pairs, so it does not exclude benefits at scale.
 It does not support using the coefficient as a selection objective.
 
 \subsection*{Reproduction}

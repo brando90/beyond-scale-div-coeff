@@ -476,11 +476,11 @@ The intervention affects local token patterns and predictability together, leavi
 % Provenance: Experiment 19, PREREG.md (committed before any data), summary.json, verify_numbers.py; gate G and H1--H3.
 The previous controls measure what the coefficient responds to.
 A separate question is whether choosing training data by it helps.
-We preregistered a selection study on four Pile domains not used elsewhere in this paper, forming two disjoint pairs: court opinions with grant abstracts, and forum threads with source code.
+We preregistered a selection study on two disjoint pairings of Pile domains that no earlier experiment in this paper trained on: court opinions with grant abstracts, and forum threads with source code.
 Within each domain we clustered $12{,}288$ pool passages of exactly $128$ tokens into eight groups using token TF-IDF features and $k$-means.
 Candidate training sets drew uniformly from the $m$ largest clusters, $m=1,\dots,8$, with $1{,}024$ passages per domain.
 Every candidate therefore had the same $262{,}144$ tokens, an exact even split between domains and identical passage length, while topic coverage varied; $m=8$ is uniform random selection.
-For each pair we drew three disjoint replicates, giving six units of eight candidates.
+For each pair we drew three independently seeded replicates, which can share passages, giving six units of eight candidates.
 We scored each candidate with the frozen GPT-2 diversity coefficient over eight batches of $256$ passages, and with the unigram entropy of its tokens.
 We then trained the same six-layer GPT-2 from scratch on every candidate for $400$ steps ($1.64$M tokens).
 The outcome is the mean next-token loss on $2{,}048$ held-out passages per domain.
@@ -506,9 +506,10 @@ Slope beyond entropy (per s.d.) & $-0.0145$ & --- & --- & $0.852$ \\
 \paragraph{The coefficient was not a reliable selection rule at this scale.}
 The gate failed: the rank correlation between the two draws had median $0.607$ against a preregistered threshold of $0.7$, and reached $0.5$ in only $4/6$ units.
 None of the three hypotheses was supported (Table~\ref{tab:prospective_selection}).
-Random selection gave the lowest held-out loss in $6/6$ units, as expected when test passages come from the same pools.
+The random-selection embeddings were initially computed on different hardware from the other levels; recomputing them on common hardware left every verdict unchanged (versus random $0/6$, $+0.260$ nats).
+Random selection gave the lowest held-out loss in $6/6$ units; the test passages are other documents from the same source files.
 The coefficient's direction also changed between pairs.
-For court opinions and grant abstracts it rose with cluster coverage and tracked loss, but unigram entropy tracked loss at least as closely.
+For court opinions and grant abstracts it rose with cluster coverage and tracked loss, but unigram entropy tracked loss more closely on average (mean rank correlation $-0.952$ versus $-0.770$).
 For forum threads and source code it peaked at two clusters in all three replicates, a choice that cost $0.32$--$0.39$ nats relative to random selection.
 These results use a small model, frozen probes and two domain pairs, so they do not rule out a benefit at larger scale.
 They do mean that a selection claim is not supported by our evidence.

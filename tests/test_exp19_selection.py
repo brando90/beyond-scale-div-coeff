@@ -56,3 +56,11 @@ def test_committed_summary_replays():
     assert not any(t['supported'] for t in R['tests'].values())
     assert R['tests']['H1_beats_random']['wins'] == 0
     assert R['tests']['H2_beats_unigram_entropy']['wins'] == 2
+
+
+def test_constant_score_gets_zero_weight():
+    assert np.array_equal(A.z([0.2] * 8), np.zeros(8))
+    ce = np.arange(16, dtype=float) - 7.5
+    zt = np.concatenate([A.z([0.3] * 8), A.z(np.arange(8.0))])
+    zl = np.concatenate([A.z(np.arange(8.0)[::-1]), A.z(np.arange(8.0))])
+    assert np.isfinite(A.beta(ce, zt, zl))

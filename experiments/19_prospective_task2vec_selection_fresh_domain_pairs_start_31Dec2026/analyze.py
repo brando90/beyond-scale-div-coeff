@@ -60,7 +60,9 @@ def beta(ce, zt, zl):
 
 def z(v):
     v = np.asarray(v, dtype=np.float64)
-    return (v - v.mean()) / v.std()
+    sd = v.std()
+    # A constant score fails the gate; give it zero weight instead of dividing by zero.
+    return (v - v.mean()) / sd if sd > 0 else np.zeros_like(v)
 
 
 def main(out, data, dest):
