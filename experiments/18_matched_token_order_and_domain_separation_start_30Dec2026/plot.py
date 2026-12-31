@@ -33,7 +33,11 @@ ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
 for i, r in enumerate(records['primary']):
     lo, hi = r['ci95']
     ax.plot([lo, hi], [i, i], lw=3, color=teal, solid_capstyle='round')
-    ax.scatter(r['mean'], i, color=ink, zorder=4, s=44)
+    ax.scatter(r['mean'], i, color=ink, zorder=4, s=16)
+    ax.vlines([lo,hi], i-.07, i+.07, color=teal, lw=1.1)
+    ax.text(.96 if i < 2 else .10, i+.33, f"{r['mean']:.5f}  [{lo:.5f}, {hi:.5f}]",
+            transform=ax.get_yaxis_transform(), ha='right' if i < 2 else 'left',
+            va='center', fontsize=8, color='#43576c')
     ax.text(-.69, i, r['id'], transform=ax.get_yaxis_transform(), color=teal, va='center', weight='bold')
 ax2 = fig.add_axes([.715,.205,.24,.515])
 ax2.set_title('Domain gap, blocks only', loc='left', fontsize=11, weight='bold', color=ink, pad=13)
