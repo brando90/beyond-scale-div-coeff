@@ -1,0 +1,39 @@
+%% title: Prospective Task2Vec selection on fresh domain pairs
+%% result-date: 12-31-2026
+%% result-time: 01:57
+%% experiment: 19_prospective_task2vec_selection_fresh_domain_pairs_start_31Dec2026
+%% headline: Selecting the highest-diversity candidate never beat random selection (0/6 units) and its ranking failed the reproducibility gate.
+
+\subsection*{Does choosing data by Task2Vec help?}
+We preregistered a selection study before downloading any data.
+It used four Pile domains new to this project in two disjoint pairs: court opinions with NIH grant abstracts, and Hacker News threads with GitHub code.
+Each domain contributed $12{,}288$ pool passages and $2{,}048$ held-out test passages, all exactly $128$ GPT-2 tokens.
+Candidate training sets sampled uniformly from the $m$ largest of eight TF-IDF $k$-means clusters ($m=1,\dots,8$; $m=8$ is random selection).
+Every candidate had $1{,}024$ passages per domain, so token budget, domain exposure and length were identical.
+There were three disjoint replicates per pair, for six units and $48$ candidates.
+Each candidate was scored with the frozen GPT-2 Task2Vec coefficient (eight batches of $256$) and with unigram entropy.
+A six-layer GPT-2 was trained from scratch on each candidate for $400$ steps and evaluated on held-out loss.
+
+\subsection*{Preregistered outcomes}
+% Provenance: Experiment 19 summary.json, verify_numbers.py.
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Test & Estimate & 95\% interval & Wins & Holm $p$ \\
+\midrule
+Gate: rank reproduces on draw B & median $\rho=0.607$ & needs $\ge 0.7$ & $4/6$ at $\rho \ge 0.5$ & failed \\
+H1: beats random & $+0.231$ nats & $[+0.109, +0.352]$ & $0/6$ & $1.000$ \\
+H2: beats unigram entropy & $+0.124$ nats & $[-0.022, +0.270]$ & $2/6$ & $1.000$ \\
+H3: slope beyond entropy & $-0.0145$ & permutation $p=0.284$ & --- & $0.852$ \\
+\bottomrule
+\end{tabular}
+
+\subsection*{What the result does and does not establish}
+Random selection had the lowest held-out loss in $6/6$ units, as expected when test passages come from the same pools.
+The coefficient rose with coverage on the court-opinion pair but peaked at two clusters on the forum-and-code pair, costing $0.32$--$0.39$ nats against random selection there.
+Unigram entropy tracked loss at least as closely.
+The study used a small model, $262{,}144$ unique tokens per candidate, frozen probes and two pairs, so it does not exclude benefits at scale.
+It does not support using the coefficient as a selection objective.
+
+\subsection*{Reproduction}
+See the \href{https://github.com/brando90/beyond-scale-div-coeff/blob/270656b/experiments/19_prospective_task2vec_selection_fresh_domain_pairs_start_31Dec2026/PREREG.md}{preregistration} and the \href{https://github.com/brando90/beyond-scale-div-coeff/blob/main/experiments/19_prospective_task2vec_selection_fresh_domain_pairs_start_31Dec2026/results.md}{results, receipts and replay script}.
+All $576$ embeddings and $48$ training runs completed. Paid spend was \$0.00.

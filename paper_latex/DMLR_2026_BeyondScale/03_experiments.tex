@@ -470,3 +470,45 @@ These changes are descriptive.
 Without adaptation the full-filter change was $+0.02306$ $[0.02209,0.02392]$, so similar corpus rankings in Figure~\ref{fig:exp17_cross_probe_and_regimes}B need not imply similar responses to an intervention.
 The fraction of distinct adjacent token pairs also rose from $0.585$ to $0.818$.
 The intervention affects local token patterns and predictability together, leaving the relative roles of lexical and semantic structure unresolved.
+
+\subsection{Does selecting by Task2Vec improve held-out loss?}
+\label{sec:prospective_selection}
+% Provenance: Experiment 19, PREREG.md (committed before any data), summary.json, verify_numbers.py; gate G and H1--H3.
+The previous controls measure what the coefficient responds to.
+A separate question is whether choosing training data by it helps.
+We preregistered a selection study on four Pile domains not used elsewhere in this paper, forming two disjoint pairs: court opinions with grant abstracts, and forum threads with source code.
+Within each domain we clustered $12{,}288$ pool passages of exactly $128$ tokens into eight groups using token TF-IDF features and $k$-means.
+Candidate training sets drew uniformly from the $m$ largest clusters, $m=1,\dots,8$, with $1{,}024$ passages per domain.
+Every candidate therefore had the same $262{,}144$ tokens, an exact even split between domains and identical passage length, while topic coverage varied; $m=8$ is uniform random selection.
+For each pair we drew three disjoint replicates, giving six units of eight candidates.
+We scored each candidate with the frozen GPT-2 diversity coefficient over eight batches of $256$ passages, and with the unigram entropy of its tokens.
+We then trained the same six-layer GPT-2 from scratch on every candidate for $400$ steps ($1.64$M tokens).
+The outcome is the mean next-token loss on $2{,}048$ held-out passages per domain.
+A preregistered gate required the coefficient's ranking of the eight candidates to reproduce on a second, disjoint draw of $512$ passages per domain.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\textbf{Prospective selection on fresh domain pairs.} Differences are held-out loss (nats) of the highest-diversity candidate minus the comparator, over six units (two pairs, three replicates). Negative favors Task2Vec; wins count units where it was strictly better. Intervals are $95\%$ bootstrap intervals over units. Holm correction is across the three tests.}
+\label{tab:prospective_selection}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Comparison & Mean & 95\% interval & Wins & Holm $p$ \\
+\midrule
+Versus random selection ($m=8$) & $+0.231$ & $+0.109, +0.352$ & $0/6$ & $1.000$ \\
+Versus highest unigram entropy & $+0.124$ & $-0.022, +0.270$ & $2/6$ & $1.000$ \\
+Slope beyond entropy (per s.d.) & $-0.0145$ & --- & --- & $0.852$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The coefficient was not a reliable selection rule at this scale.}
+The gate failed: the rank correlation between the two draws had median $0.607$ against a preregistered threshold of $0.7$, and reached $0.5$ in only $4/6$ units.
+None of the three hypotheses was supported (Table~\ref{tab:prospective_selection}).
+Random selection gave the lowest held-out loss in $6/6$ units, as expected when test passages come from the same pools.
+The coefficient's direction also changed between pairs.
+For court opinions and grant abstracts it rose with cluster coverage and tracked loss, but unigram entropy tracked loss at least as closely.
+For forum threads and source code it peaked at two clusters in all three replicates, a choice that cost $0.32$--$0.39$ nats relative to random selection.
+These results use a small model, frozen probes and two domain pairs, so they do not rule out a benefit at larger scale.
+They do mean that a selection claim is not supported by our evidence.
