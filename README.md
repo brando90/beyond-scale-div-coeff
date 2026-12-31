@@ -19,7 +19,7 @@ Under revision at **Transactions on Machine Learning Research (TMLR, submission 
 
 **#1 blocker experiment for the next wave** [p 7/10] Test incremental validity over unigram entropy. Preregister a known-composition benchmark on fresh domains: mixtures of k = 1, 2, 4 and 8 sources at matched token counts. Require Task2Vec to rank k on held-out draws better than unigram entropy, distinct bigrams and a sentence-embedding Vendi score (paired bootstrap on Kendall τ). Experiment 19 found unigram entropy tracked loss at least as well as Task2Vec on average. Without this test, a reviewer can ask what the coefficient adds over a cheap lexical statistic.
 
-**Brando to-do** [p 9/10] Post the revised TMLR #10746 packet on OpenReview. Only an author can do this. The anonymous supplementary archive does not yet include Experiment 19 (see its [checkpoint](experiments/19_prospective_task2vec_selection_fresh_domain_pairs_start_31Dec2026/CKPT_exp19_wave4.md)).
+**Brando to-do** [p 9/10] Post the revised TMLR #10746 packet on OpenReview. Only an author can do this. The [anonymous supplementary archive](experiments/11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/tmlr_10746_anonymous_supplementary.zip) includes offline replay for Experiment 19, which tests whether the diversity coefficient can guide training-data selection beyond measuring variability.
 
 [Assessment and decision criteria](docs/HONEST_VENUE_AND_AWARD_ASSESSMENT_12-31-2026.md) · [Previous assessment](docs/HONEST_VENUE_AND_AWARD_ASSESSMENT_12-30-2026.md)
 
