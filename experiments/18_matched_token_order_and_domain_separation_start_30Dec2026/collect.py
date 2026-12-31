@@ -42,7 +42,9 @@ def bigrams(ids, mask):
 def run(args):
     import torch
     import transformers
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
+    here = Path(__file__).resolve().parent
+    root = here.parent if here.name == 'exp18' else here.parents[1]
+    sys.path.insert(0, str(root / 'src'))
     from diversity.task2vec import Task2Vec
 
     assert torch.cuda.device_count() == 1
