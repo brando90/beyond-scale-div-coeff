@@ -10,6 +10,7 @@ Under revision at **Transactions on Machine Learning Research (TMLR, submission 
 
 - **Active Revised Manuscripts:** [TMLR `#10746` double-blind `main.pdf`](paper_latex/TMLR_2026_BeyondScale/main.pdf) · [DMLR mirror `00_dmlr_beyond_scale.pdf`](paper_latex/DMLR_2026_BeyondScale/00_dmlr_beyond_scale.pdf) · [Chronological Mega Tech Report `mega_tech_report.pdf`](paper_latex/mega_tech_report/mega_tech_report.pdf)
 - **OpenReview Revision Packet:** [`experiments/11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/openreview_revision_response.md`](experiments/11_tmlr_10746_revision_controls_and_audit_start_28Nov2026/openreview_revision_response.md)
+- [Experiment 20](experiments/20_task2vec_draw_stability_and_selection_regret_start_01Jan2027/PREREG.md) uses the archived Experiment 19 candidates to distinguish Task2Vec rank variability from repeatable poor choices when selecting training data.
 - **Experiment 19** [Results](experiments/19_prospective_task2vec_selection_fresh_domain_pairs_start_31Dec2026/results.md) · [Preregistration, committed before any data](experiments/19_prospective_task2vec_selection_fresh_domain_pairs_start_31Dec2026/PREREG.md)
 - **Experiment 18** [Results](experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/results.md) · [Frozen plan](experiments/18_matched_token_order_and_domain_separation_start_30Dec2026/PREREG.md) · [Companion Google Doc](https://docs.google.com/document/d/1xkrHND0Jw6Dhm1UG9X6zZlqwuYYkiQKDUgd9i9EI898/edit)
 
